@@ -2,182 +2,652 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Emilia Gibson -Babylon JS Games Examples</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-  </body>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#171918">
+  <meta name="description" content="A fictional agency archive of five interactive Babylon.js scenes and their creative influences.">
+  <title>Case Files | Interactive Scene Archive</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #171918;
+      --ink-soft: #202321;
+      --paper: #eeeadf;
+      --paper-muted: #c9c4b8;
+      --line: rgba(238, 234, 223, 0.18);
+      --accent: #bd7958;
+      --accent-light: #d7a17e;
+      --muted: #a7aaa2;
+      --serif: Georgia, "Times New Roman", serif;
+      --mono: "Courier New", Courier, monospace;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 5rem;
+    }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      color: var(--paper);
+      background:
+        radial-gradient(ellipse at 82% 8%, rgba(189, 121, 88, 0.08), transparent 30rem),
+        var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.65;
+    }
+
+    a {
+      color: var(--accent-light);
+    }
+
+    a:hover {
+      color: var(--paper);
+    }
+
+    .agency-bar {
+      border-bottom: 1px solid var(--line);
+      background: rgba(15, 17, 16, 0.9);
+    }
+
+    .agency-name {
+      color: var(--paper);
+      font-family: var(--serif);
+      font-size: 1.08rem;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+    }
+
+    .agency-seal {
+      display: grid;
+      width: 2.45rem;
+      height: 2.45rem;
+      place-items: center;
+      border: 1px solid var(--accent);
+      border-radius: 50%;
+      color: var(--accent-light);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+    }
+
+    .navbar {
+      --bs-navbar-color: var(--paper-muted);
+      --bs-navbar-hover-color: var(--paper);
+      --bs-navbar-active-color: var(--accent-light);
+      --bs-navbar-toggler-border-color: var(--line);
+    }
+
+    .navbar-nav .nav-link {
+      padding-inline: 0.85rem;
+      font-size: 0.88rem;
+    }
+
+    .eyebrow,
+    .meta-label,
+    .section-index,
+    .file-number,
+    .footer-note {
+      color: var(--accent-light);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(4rem, 9vw, 8rem) 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero::after {
+      position: absolute;
+      top: 0;
+      right: 7%;
+      width: 1px;
+      height: 100%;
+      background: linear-gradient(transparent, var(--line), transparent);
+      content: "";
+      pointer-events: none;
+    }
+
+    .hero h1 {
+      max-width: 52rem;
+      margin: 1rem 0 1.25rem;
+      font-family: var(--serif);
+      font-size: clamp(3rem, 8vw, 6.7rem);
+      font-weight: 400;
+      letter-spacing: -0.055em;
+      line-height: 0.98;
+    }
+
+    .hero h1 span {
+      color: var(--accent-light);
+      font-style: italic;
+    }
+
+    .hero-copy {
+      max-width: 42rem;
+      color: var(--paper-muted);
+      font-size: clamp(1rem, 1.7vw, 1.2rem);
+    }
+
+    .agency-notice {
+      max-width: 40rem;
+      margin-top: 1.7rem;
+      padding-left: 1rem;
+      border-left: 2px solid var(--accent);
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .button-accent {
+      --bs-btn-color: var(--ink);
+      --bs-btn-bg: var(--accent-light);
+      --bs-btn-border-color: var(--accent-light);
+      --bs-btn-hover-color: var(--ink);
+      --bs-btn-hover-bg: #e4b493;
+      --bs-btn-hover-border-color: #e4b493;
+      --bs-btn-active-color: var(--ink);
+      --bs-btn-active-bg: #c68e6b;
+      --bs-btn-active-border-color: #c68e6b;
+      border-radius: 0;
+      font-weight: 700;
+    }
+
+    .button-outline {
+      --bs-btn-color: var(--paper);
+      --bs-btn-border-color: var(--line);
+      --bs-btn-hover-color: var(--paper);
+      --bs-btn-hover-bg: var(--ink-soft);
+      --bs-btn-hover-border-color: var(--accent);
+      border-radius: 0;
+    }
+
+    .hero-record {
+      position: relative;
+      z-index: 1;
+      max-width: 21rem;
+      margin-top: 2rem;
+      padding: 1.4rem;
+      border: 1px solid var(--line);
+      background: rgba(23, 25, 24, 0.72);
+    }
+
+    .hero-record dl {
+      margin: 1.2rem 0 0;
+    }
+
+    .hero-record dt {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .hero-record dd {
+      margin-bottom: 0.85rem;
+      color: var(--paper);
+      font-family: var(--serif);
+      font-size: 1.15rem;
+    }
+
+    .content-section {
+      padding: clamp(3.5rem, 7vw, 6rem) 0;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 400;
+    }
+
+    .section-intro {
+      max-width: 42rem;
+      margin: -0.75rem 0 2rem;
+      color: var(--muted);
+    }
+
+    .case-card,
+    .influence-card,
+    .profile-card {
+      height: 100%;
+      border: 1px solid var(--line);
+      background: var(--ink-soft);
+    }
+
+    .case-card {
+      display: flex;
+      min-height: 13rem;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.4rem;
+      transition: border-color 160ms ease, transform 160ms ease;
+    }
+
+    .case-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+
+    .case-card h3 {
+      margin: 1rem 0 0.4rem;
+      font-family: var(--serif);
+      font-size: 1.65rem;
+      font-weight: 400;
+    }
+
+    .case-card p,
+    .influence-card p {
+      color: var(--paper-muted);
+      font-size: 0.92rem;
+    }
+
+    .case-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      width: fit-content;
+      color: var(--accent-light);
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.06em;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .case-link::after {
+      content: "->";
+      transition: transform 160ms ease;
+    }
+
+    .case-link:hover::after {
+      transform: translateX(3px);
+    }
+
+    .influence-card {
+      padding: 1.6rem;
+    }
+
+    .influence-card h3 {
+      margin: 0.85rem 0;
+      font-family: var(--serif);
+      font-size: 1.7rem;
+      font-weight: 400;
+    }
+
+    .gallery-frame {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #101211;
+    }
+
+    .gallery-frame img {
+      width: 100%;
+      height: clamp(19rem, 48vw, 39rem);
+      object-fit: cover;
+      opacity: 0.82;
+    }
+
+    .carousel-caption {
+      right: 0;
+      bottom: 0;
+      left: 0;
+      padding: 3rem 1.5rem 1.4rem;
+      background: linear-gradient(transparent, rgba(10, 11, 10, 0.9));
+      text-align: left;
+    }
+
+    .carousel-caption h3 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 1.8rem;
+    }
+
+    .carousel-caption p {
+      margin: 0.2rem 0 0;
+      color: var(--paper-muted);
+    }
+
+    .carousel-indicators {
+      margin-bottom: 0.7rem;
+    }
+
+    .notes-panel {
+      border: 1px solid var(--line);
+      background: var(--ink-soft);
+    }
+
+    .accordion {
+      --bs-accordion-bg: transparent;
+      --bs-accordion-color: var(--paper-muted);
+      --bs-accordion-border-color: var(--line);
+      --bs-accordion-btn-color: var(--paper);
+      --bs-accordion-btn-bg: transparent;
+      --bs-accordion-active-color: var(--accent-light);
+      --bs-accordion-active-bg: rgba(189, 121, 88, 0.07);
+      --bs-accordion-btn-focus-box-shadow: 0 0 0 0.15rem rgba(189, 121, 88, 0.25);
+      --bs-accordion-btn-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23d7a17e'%3e%3cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3e%3c/svg%3e");
+      --bs-accordion-btn-active-icon: var(--bs-accordion-btn-icon);
+    }
+
+    .accordion-button {
+      font-family: var(--serif);
+      font-size: 1.2rem;
+    }
+
+    .accordion-body a {
+      text-underline-offset: 0.2em;
+    }
+
+    .profile-card {
+      display: grid;
+      grid-template-columns: 6rem 1fr;
+      gap: 1.4rem;
+      align-items: center;
+      padding: 1.4rem;
+    }
+
+    .profile-card img {
+      width: 6rem;
+      height: 6rem;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .profile-card h3 {
+      margin: 0.25rem 0;
+      font-family: var(--serif);
+      font-size: 1.7rem;
+      font-weight: 400;
+    }
+
+    .profile-card p {
+      margin-bottom: 0.7rem;
+      color: var(--paper-muted);
+    }
+
+    footer {
+      padding: 1.5rem 0;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    @media (max-width: 575.98px) {
+      .hero::after {
+        display: none;
+      }
+
+      .profile-card {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
 </head>
 
 <body>
-    <div class ="container-fluid py-5 text-start text-sm-center" style="background-color: #144897;">
-    <h1 class="display-5 fw-bold"> Babylon JS Games Examples!</h1>
-    <p class ="col-md-8 fs-4">Resize this page to see the responsive effects in action, trust me, it's cool!.</p>
-    <p class ="col-md-8 fs-4 container text-center">Five 3D Scenes, all having been created with Babylon.js as apart of a UWS course project</p>
-
-<nav class="navbar bg-body-tertiary navbar-expand-lg" data-bs-theme="dark">
-  <div class="container-fluid">
-    <a class="navbar-brand" href="#">
-      <img src="assets/icon.jpg" alt="Logo" width="30" height="24" class="d-inline-block align-text-top">
-      Dropdown
-    </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarNav">
-      <ul class="navbar-nav">
-        <li class="nav-item">
-          <a class="nav-link active" aria-current="page" href="#">Home</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="#">Design</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="#">Play Games</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link disabled" aria-disabled="true">Disabled</a>
-        </li>
-      </ul>
-    </div>
-
-    <span class="navbar-text">
-    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="color: white;">
-      3D Scenes
-    </a>
-
-     <ul class="dropdown-menu">
-    <li><a class="dropdown-item" href="element1/index.html">Scene 1</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="element2/index.html">Scene 2</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="element3/index.html">Scene 3</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="element4/index.html">Scene 4</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="element5/index.html">Scene 5</a></li>
-  </ul>
-
-  </span>
-</div>
-  </div>
-</nav>
-
-<div class ="container-fluid mt-3">
-  <div class ="row">
-  <div class ="col-sm-4"><h1>Limbus Company</h1>
-    <p>Project Moon's third game,the player is Dante,a amnesiatic who is recruited as a "sinner" by Limbus company, themselves leading the other 12 sinners
-      who corrolate to characters from various pieces of literature, with the stated goal of collecting the golden boughs given to them. </p> 
-    <p>Each main story chapter is a "Canto" which covers one of the 12 sinners, each being a loose adapation of their source material within the confines of the game's setting as well as the layers of hell as depicted in Dante's inferno.
-      Shorter side stories known as "Intervallos" are present between main chapters, typically focusing either on smaller elements of the world or being a prelude to a upcoming character's story.</p> 
-    <p>The game features a unique blend of dark fantasy and psychological horror, exploring themes of guilt, redemption, and the nature of sin is explored among both the main characters and their supporting cast, some familiar faces from the books, some unique.</p>
-    <p>The player is also in direct opposition to two main groups in N corp's new league of nine, a group with a similar aim to Limbus lead by Hermann, and the enigmatic mysterious blue group lead by Demian.</p>
-  </div>
-  <div class ="col-sm-4"><h1>Library of Ruina</h1>
-    <p> Project Moon's second game, the story is set after the events of Lobotomoy corporation where previous game's deuroprotagonist Angelaworks alongside a claimed low ranking Fixer named Roland to elevate the library to the top of the city and make Angela human.</p>
-    <p>Along the way, they will fight various people or groups of note in the city, meet new Librarians, characters from the previous game, and uncover a dark plot relating to a man who Roland knows all too well. </p>
-    <p>The game itself is a visual novel and deck building card game, where after each successful battle or defeat the player will gain a page, which can be burnt or used to progress to later stages, when burnt the player will be granted a new set of cards or even a keypage which is used to make the player's character look like one of those they defeated and grants unique buffs,passives, and weakness</p>
-    <p>Underneath the crueling and bleak world is a story of hope and reconsolidation, with the games difficulty adding to the themes of the game and it's world building.</p>
-  </div>
-  <div class ="col-sm-4"><h1>Touhou</h1>
-  <p>The Touhou Project is a series of bullet hell shoot 'em up games created by a single developer known as "Team Shanghai Alice". The games are known for their challenging gameplay and rich lore.</p></div>
-  <p></p>
-  <p></p>
-  <p></p>
-</div>  
-</div>
-
-<div id="carouselExampleCaptions" class="carousel slide">
-  <div class="carousel-indicators">
-
-    <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
-    <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="1" aria-label="Slide 2"></button>
-    <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="2" aria-label="Slide 3"></button>
-  </div>
-  <div class="carousel-inner">
-    <div class="carousel-item active">
-      <img src="assets/limbus.png" class="d-block w-100" alt="limbus">
-      <div class="carousel-caption d-none d-md-block">
-        <h5>Limbus Company</h5>
-        <p>By Project Moon</p>
+  <header class="agency-bar">
+    <nav class="navbar navbar-expand-lg" data-bs-theme="dark" aria-label="Main navigation">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-3" href="#top">
+          <span class="agency-seal" aria-hidden="true">JGPF</span>
+          <span class="agency-name">Office of Interactive Scene Studies</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNavigation">
+          <ul class="navbar-nav ms-auto align-items-lg-center">
+            <li class="nav-item"><a class="nav-link" href="#case-files">Case files</a></li>
+            <li class="nav-item"><a class="nav-link" href="#influences">Influences</a></li>
+            <li class="nav-item"><a class="nav-link" href="#field-notes">Field notes</a></li>
+            <li class="nav-item"><a class="nav-link" href="#about">Investigator</a></li>
+            <li class="nav-item"><a class="nav-link" href="https://emiliagibson25.wixsite.com/my-site">Personal blog</a></li>
+          </ul>
+        </div>
       </div>
-    </div>
-    <div class="carousel-item">
-      <img src="assets/ruina.jpg" class="d-block w-100" alt="ruina">
-      <div class="carousel-caption d-none d-md-block">
-        <h5>Library of Ruina</h5>
-        <p>By Project Moon</p>
-      </div>
-    </div>
-    <div class="carousel-item">
-      <img src="assets/touhou.jpg" class="d-block w-100" alt="touhou">
-      <div class="carousel-caption d-none d-md-block">
-        <h5>Touhou</h5>
-        <p> by Team Shanghai Alice.</p>
-      </div>
-    </div>
-  </div>
-  <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide="prev">
-    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-    <span class="visually-hidden">Previous</span>
-  </button>
-  <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide="next">
-    <span class="carousel-control-next-icon" aria-hidden="true"></span>
-    <span class="visually-hidden">Next</span>
-  </button>
-</div>
+    </nav>
+  </header>
 
-<div class="accordion" id="accordionExample">
-  <div class="accordion-item">
-    <h2 class="accordion-header">
-      <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-        What is HTML?
-      </button>
-    </h2>
-    <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#accordionExample">
-      <div class="accordion-body">
-        <strong>HTML (HyperText Markup Language) is the most common coding language used for website design.</strong> Created by Tim Berners-Lee in the early 1990s, it uses elements wrapped in tags (like <p> for paragraphs or <a> for links) to organize text, images, media, and hyperlinks.</code>, as it turns out, it can also be used for games, as seen in the examples above. You can modify any of this with custom CSS or overriding our default variables.
-      <a href="https://www.w3schools.com/html/">W3 Schools</a>
-    </div>
-  </div>
-  <div class="accordion-item">
-    <h2 class="accordion-header">
-      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-        What is Bootstrap?
-      </button>
-    </h2>
-    <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
-      <div class="accordion-body">
-        <strong>Bootstrap is a popular front-end framework for developing responsive and mobile-first websites.</strong> It provides a collection of CSS and JavaScript utilities to help developers create consistent and visually appealing web pages quickly. You can modify any of this with custom CSS or overriding our default variables. It’s also worth noting that just about any HTML can go within the <code>.accordion-body</code>, though the transition does limit overflow.
-        <a href="https://getbootstrap.com/docs/5.3/getting-started/introduction/">Get Bootstrap</a>
+  <main id="top">
+    <section class="hero">
+      <div class="container">
+        <div class="row align-items-center g-5">
+          <div class="col-lg-8">
+            <p class="eyebrow mb-0">JGPF // Public records division</p>
+            <h1>Scenes under<br><span>investigation.</span></h1>
+            <p class="hero-copy">An archive of five interactive 3D scenes, built with Babylon.js for a University of the West of Scotland game development project. Enter a file to explore each scene.</p>
+            <div class="d-flex flex-wrap gap-3 mt-4">
+              <a class="btn button-accent px-4 py-2" href="#case-files">Browse case files</a>
+              <a class="btn button-outline px-4 py-2" href="#influences">Read the background</a>
+            </div>
+            <p class="agency-notice mb-0">This agency and its records-office framing are fictional. The scenes are student work; this archive presents them as a themed portfolio.</p>
+          </div>
+          <div class="col-lg-4">
+            <aside class="hero-record ms-lg-auto" aria-label="Project summary">
+              <p class="meta-label mb-0">Archive summary</p>
+              <dl>
+                <dt>Collection</dt>
+                <dd>Interactive environments</dd>
+                <dt>Files catalogued</dt>
+                <dd>05 scene records</dd>
+                <dt>Rendering technology</dt>
+                <dd>Babylon.js</dd>
+              </dl>
+              <span class="footer-note">Status // Open for review</span>
+            </aside>
+          </div>
+        </div>
       </div>
-    </div>
-  </div>
-  <div class="accordion-item">
-    <h2 class="accordion-header">
-      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
-        What is CSS?
-      </button>
-    </h2>
-    <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
-      <div class="accordion-body">
-        <strong>CSS (Cascading Style Sheets) is a stylesheet language used to describe the presentation of a document written in HTML.</strong> It allows developers to control the layout, colors, fonts, and other visual aspects of web pages. You can modify any of this with custom CSS or overriding our default variables. It’s also worth noting that just about any HTML can go within the <code>.accordion-body</code>, though the transition does limit overflow.
-        <a href="https://www.geeksforgeeks.org/css/css-tutorial/">GeeksforGeeks</a>
+    </section>
+
+    <section class="content-section" id="case-files">
+      <div class="container">
+        <div class="section-heading">
+          <span class="section-index">01 / Index</span>
+          <h2>Case files</h2>
+        </div>
+        <p class="section-intro">Select a file to open one of the five interactive scenes. Each entry leads directly to its scene.</p>
+        <div class="row g-3">
+          <div class="col-sm-6 col-lg-4">
+            <article class="case-card">
+              <div><span class="file-number">File 001</span><h3>Gangsters Hideout</h3><p>Interactive Babylon.js environment that explores basic shapes, lighting, music loops and sets the mood of the project.</p></div>
+              <a class="case-link" href="element1/index.html">Open scene</a>
+            </article>
+          </div>
+          <div class="col-sm-6 col-lg-4">
+            <article class="case-card">
+              <div><span class="file-number">File 002</span><h3>Snowy Village</h3><p>Interactive Babylon.js environment that builds on the concepts introduced in Scene One, having a full 3d enviornment of a snowy village with controllable audio GUI and a snowfall effect, this scene expands on the connected narrative idea.</p></div>
+              <a class="case-link" href="element2/index.html">Open scene</a>
+            </article>
+          </div>
+          <div class="col-sm-6 col-lg-4">
+            <article class="case-card">
+              <div><span class="file-number">File 003</span><h3>Forest Path</h3><p>Interactive Babylon.js environment.</p></div>
+              <a class="case-link" href="element3/index.html">Open scene</a>
+            </article>
+          </div>
+          <div class="col-sm-6 col-lg-4">
+            <article class="case-card">
+              <div><span class="file-number">File 004</span><h3>Forest Path, expanded</h3><p>Interactive Babylon.js environment.</p></div>
+              <a class="case-link" href="element4/index.html">Open scene</a>
+            </article>
+          </div>
+          <div class="col-sm-6 col-lg-4">
+            <article class="case-card">
+              <div><span class="file-number">File 005</span><h3>The final clue</h3><p>Interactive Babylon.js environment.</p></div>
+              <a class="case-link" href="element5/index.html">Open scene</a>
+            </article>
+          </div>
+        </div>
       </div>
+    </section>
+
+    <section class="content-section pt-0" id="influences">
+      <div class="container">
+        <div class="section-heading">
+          <span class="section-index">02 / Context</span>
+          <h2>Background material</h2>
+        </div>
+        <p class="section-intro">A few of the games whose worlds and storytelling inform the wider creative interests behind this project.</p>
+        <div class="row g-3">
+          <div class="col-lg-4">
+            <article class="influence-card">
+              <span class="meta-label">Reference 01</span>
+              <h3>Limbus Company</h3>
+              <p>Project Moon's third game follows Dante and twelve Sinners on a journey to collect the Golden Boughs. Its Cantos adapt literary source material through the game's dark, psychologically charged world.</p>
+              <p class="mb-0">The setting explores guilt, redemption, and sin, with groups such as N Corp's League of Nine and the enigmatic Demian's group shaping the wider conflict.</p>
+            </article>
+          </div>
+          <div class="col-lg-4">
+            <article class="influence-card">
+              <span class="meta-label">Reference 02</span>
+              <h3>Library of Ruina</h3>
+              <p>Set after Lobotomy Corporation, Project Moon's visual novel and deck-building game follows Angela and Roland as they try to raise the Library to the top of the City.</p>
+              <p class="mb-0">Its battles turn defeated opponents into pages that can be burned for new abilities. Beneath the bleak setting is a story about hope and reconciliation.</p>
+            </article>
+          </div>
+          <div class="col-lg-4">
+            <article class="influence-card">
+              <span class="meta-label">Reference 03</span>
+              <h3>Touhou Project</h3>
+              <p class="mb-0">A series of bullet-hell shoot-'em-up games created by the solo developer known as Team Shanghai Alice. The games are known for challenging play and a rich setting.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section pt-0" aria-labelledby="gallery-title">
+      <div class="container">
+        <div class="section-heading">
+          <span class="section-index">03 / Evidence</span>
+          <h2 id="gallery-title">Reference gallery</h2>
+        </div>
+        <div id="referenceGallery" class="carousel slide gallery-frame" data-bs-ride="carousel">
+          <div class="carousel-indicators">
+            <button type="button" data-bs-target="#referenceGallery" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Show Limbus Company image"></button>
+            <button type="button" data-bs-target="#referenceGallery" data-bs-slide-to="1" aria-label="Show Library of Ruina image"></button>
+            <button type="button" data-bs-target="#referenceGallery" data-bs-slide-to="2" aria-label="Show Touhou Project image"></button>
+          </div>
+          <div class="carousel-inner">
+            <div class="carousel-item active">
+              <img src="assets/limbus.png" class="d-block" alt="Limbus Company promotional artwork">
+              <div class="carousel-caption"><h3>Limbus Company</h3><p>By Project Moon</p></div>
+            </div>
+            <div class="carousel-item">
+              <img src="assets/ruina.jpg" class="d-block" alt="Library of Ruina artwork">
+              <div class="carousel-caption"><h3>Library of Ruina</h3><p>By Project Moon</p></div>
+            </div>
+            <div class="carousel-item">
+              <img src="assets/touhou.jpg" class="d-block" alt="Touhou Project artwork">
+              <div class="carousel-caption"><h3>Touhou Project</h3><p>By Team Shanghai Alice</p></div>
+            </div>
+          </div>
+          <button class="carousel-control-prev" type="button" data-bs-target="#referenceGallery" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous image</span>
+          </button>
+          <button class="carousel-control-next" type="button" data-bs-target="#referenceGallery" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next image</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section pt-0" id="field-notes">
+      <div class="container">
+        <div class="section-heading">
+          <span class="section-index">04 / Field notes</span>
+          <h2>Web foundations</h2>
+        </div>
+        <p class="section-intro">A concise reference to the technologies used to build and style this archive.</p>
+        <div class="notes-panel">
+          <div class="accordion accordion-flush" id="fieldNotesAccordion">
+            <div class="accordion-item">
+              <h3 class="accordion-header">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#noteHtml" aria-expanded="true" aria-controls="noteHtml">HTML // Structure</button>
+              </h3>
+              <div id="noteHtml" class="accordion-collapse collapse show" data-bs-parent="#fieldNotesAccordion">
+                <div class="accordion-body">HTML (HyperText Markup Language) gives web content its structure using elements such as headings, paragraphs, images, and links. <a href="https://www.w3schools.com/html/">Read the W3Schools HTML guide</a>.</div>
+              </div>
+            </div>
+            <div class="accordion-item">
+              <h3 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#noteBootstrap" aria-expanded="false" aria-controls="noteBootstrap">Bootstrap // Components</button>
+              </h3>
+              <div id="noteBootstrap" class="accordion-collapse collapse" data-bs-parent="#fieldNotesAccordion">
+                <div class="accordion-body">Bootstrap is a front-end toolkit with responsive layout utilities and reusable interface components. This page uses it for the navigation, carousel, and accordion. <a href="https://getbootstrap.com/docs/5.3/getting-started/introduction/">Read the Bootstrap documentation</a>.</div>
+              </div>
+            </div>
+            <div class="accordion-item">
+              <h3 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#noteCss" aria-expanded="false" aria-controls="noteCss">CSS // Presentation</button>
+              </h3>
+              <div id="noteCss" class="accordion-collapse collapse" data-bs-parent="#fieldNotesAccordion">
+                <div class="accordion-body">CSS (Cascading Style Sheets) controls a page's visual presentation, including its layout, color, typography, and responsive behavior. <a href="https://www.geeksforgeeks.org/css/css-tutorial/">Read the GeeksforGeeks CSS tutorial</a>.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section pt-0" id="about">
+      <div class="container">
+        <div class="section-heading">
+          <span class="section-index">05 / Record</span>
+          <h2>Project author</h2>
+        </div>
+        <article class="profile-card">
+          <img src="assets/icon.jpg" alt="Profile artwork for Emilia Gibson">
+          <div>
+            <span class="meta-label">Student // Game development</span>
+            <h3>Emilia Gibson</h3>
+            <p>Guten Morgen! I am a University of the West of Scotland student studying game development.</p>
+            <a class="case-link" href="https://www.linkedin.com/in/ewan-gibson-206b3a43b/">View LinkedIn profile</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container d-flex flex-wrap justify-content-between gap-2">
+      <span>JGPF // Interactive scene archive</span>
+      <span>Fictional agency presentation · Student project</span>
     </div>
-  </div>
-</div>
+  </footer>
 
-<div class="card" style="width: 18rem;">
-  <img src="assets/icon.jpg" class="card-img-top" alt="limbus">
-  <div class="card-body">
-    <h5 class="card-title">Emilia Gibson</h5>
-    <p class="card-text">Guten Morgen! I am Emilia, a student currently attending UWS, studying Game's development. Below is the link to my Linkedin</p>
-    <a href="https://www.linkedin.com/in/ewan-gibson-206b3a43b/" class="btn btn-primary">Linkedin</a>
-  </div>
-
-</body>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
 </body>
 
 </html>

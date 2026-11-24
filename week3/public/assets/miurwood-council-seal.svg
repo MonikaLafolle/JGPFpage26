@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-labelledby="title desc">
+  <title id="title">Official seal of Miurwood Council</title>
+  <desc id="desc">A heraldic Highland council seal with a stag, watchtower, mountains, loch and thistle.</desc>
+  <defs>
+    <path id="topText" d="M58,200a142,142 0 0,1 284,0"/>
+    <path id="bottomText" d="M342,200a142,142 0 0,1 -284,0"/>
+  </defs>
+  <circle cx="200" cy="200" r="194" fill="#171918" stroke="#d7a17e" stroke-width="8"/>
+  <circle cx="200" cy="200" r="178" fill="#202321" stroke="#c9c4b8" stroke-width="2"/>
+  <circle cx="200" cy="200" r="146" fill="none" stroke="#bd7958" stroke-width="3"/>
+  <text fill="#eeeadf" font-family="Georgia, serif" font-size="25" letter-spacing="3">
+    <textPath href="#topText" startOffset="50%" text-anchor="middle">COMHAIRLE MHIURWOOD</textPath>
+  </text>
+  <text fill="#d7a17e" font-family="Courier New, monospace" font-size="15" letter-spacing="5">
+    <textPath href="#bottomText" startOffset="50%" text-anchor="middle">SCOTIA · HIGHLAND · 1896</textPath>
+  </text>
+
+  <g fill="#c9c4b8" stroke="#171918" stroke-width="3" stroke-linejoin="round">
+    <path d="M55 263 112 205l48 42 53-88 55 80 40-34 39 58z"/>
+  </g>
+  <g fill="#8ba39a" stroke="#171918" stroke-width="3">
+    <path d="M55 263h292l-30 45H86z"/>
+  </g>
+  <path d="M76 276c48-13 67 15 113 2s75-12 137 4" fill="none" stroke="#d7a17e" stroke-width="5"/>
+  <g fill="#eeeadf" stroke="#171918" stroke-width="3">
+    <path d="M178 250v-82h44v82z"/>
+    <path d="M170 168h60l-12-18h-36z"/>
+    <path d="M185 150v-18h30v18z"/>
+    <path d="M190 132h20v-13h-20z"/>
+  </g>
+  <g fill="#bd7958" stroke="#171918" stroke-width="3">
+    <circle cx="200" cy="208" r="8"/>
+    <rect x="193" y="216" width="14" height="34"/>
+  </g>
+
+  <g transform="translate(298 194)" fill="#bd7958" stroke="#171918" stroke-width="2">
+    <circle cx="0" cy="0" r="10"/>
+    <path d="M-4-9-14-20l-8 2 10 16M4-9l14-20 8 2-12 16M-8-3l-19 5-6-8 18-5M8-3l19 5 6-8-18-5"/>
+  </g>
+  <g fill="#d7a17e" stroke="#171918" stroke-width="2">
+    <path d="m94 241 8-18 8 18-8 8zm8-18 0-22m-13 12 13-12 13 12m-13-12 13-12-13-8-13 8z"/>
+  </g>
+  <text x="200" y="334" fill="#eeeadf" font-family="Georgia, serif" font-size="13" text-anchor="middle" letter-spacing="2">STONE · PROVIDENCE · COMMUNITY</text>
+</svg>

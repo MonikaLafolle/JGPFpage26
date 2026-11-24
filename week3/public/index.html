@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#171918">
-  <meta name="description" content="A fictional agency archive of five interactive Babylon.js scenes and their creative influences.">
-  <title>Case Files | Interactive Scene Archive</title>
+  <meta name="description" content="A fictional Miurwood Council agency archive of five interactive Babylon.js scenes set in the Scottish Highlands.">
+  <title>Miurwood Detective Agency | Case File Archive</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
   <style>
     :root {
@@ -143,6 +143,95 @@
       border-left: 2px solid var(--accent);
       color: var(--muted);
       font-size: 0.84rem;
+    }
+
+    .town-record {
+      display: grid;
+      grid-template-columns: minmax(10rem, 15rem) 1fr;
+      gap: clamp(1.5rem, 4vw, 3rem);
+      align-items: center;
+      padding: clamp(1.5rem, 4vw, 2.5rem);
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(135deg, rgba(189, 121, 88, 0.06), transparent 45%),
+        var(--ink-soft);
+    }
+
+    .town-seal {
+      width: 100%;
+      max-width: 15rem;
+      aspect-ratio: 1;
+      margin-inline: auto;
+      filter: drop-shadow(0 0.6rem 1.2rem rgba(0, 0, 0, 0.24));
+    }
+
+    .town-record h3 {
+      margin: 0.35rem 0 1rem;
+      font-family: var(--serif);
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 400;
+    }
+
+    .town-record p {
+      max-width: 48rem;
+      color: var(--paper-muted);
+    }
+
+    .town-facts {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      margin-top: 1.25rem;
+      border: 1px solid var(--line);
+      background: var(--line);
+    }
+
+    .town-facts div {
+      min-height: 5.5rem;
+      padding: 1rem;
+      background: var(--ink);
+    }
+
+    .town-facts dt {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .town-facts dd {
+      margin: 0.35rem 0 0;
+      color: var(--paper);
+      font-family: var(--serif);
+    }
+
+    .agency-record {
+      display: grid;
+      grid-template-columns: 10rem 1fr;
+      gap: clamp(1.5rem, 4vw, 3rem);
+      align-items: center;
+      padding: clamp(1.5rem, 4vw, 2.5rem);
+      border: 1px solid var(--line);
+      background: linear-gradient(135deg, rgba(215, 161, 126, 0.06), transparent 48%), var(--ink-soft);
+    }
+
+    .agency-logo {
+      width: 100%;
+      max-width: 10rem;
+      margin-inline: auto;
+    }
+
+    .agency-record h3 {
+      margin: 0.35rem 0 0.8rem;
+      font-family: var(--serif);
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 400;
+    }
+
+    .agency-record p {
+      max-width: 48rem;
+      color: var(--paper-muted);
     }
 
     .button-accent {
@@ -396,6 +485,18 @@
         display: none;
       }
 
+      .town-record {
+        grid-template-columns: 1fr;
+      }
+
+      .agency-record {
+        grid-template-columns: 1fr;
+      }
+
+      .town-facts {
+        grid-template-columns: 1fr;
+      }
+
       .profile-card {
         grid-template-columns: 1fr;
       }
@@ -417,14 +518,16 @@
     <nav class="navbar navbar-expand-lg" data-bs-theme="dark" aria-label="Main navigation">
       <div class="container">
         <a class="navbar-brand d-flex align-items-center gap-3" href="#top">
-          <span class="agency-seal" aria-hidden="true">JGPF</span>
-          <span class="agency-name">Office of Interactive Scene Studies</span>
+          <img src="assets/miurwood-detective-agency.svg" alt="" width="44" height="44" style="border-radius:50%;">
+          <span class="agency-name">Miurwood Detective Agency</span>
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation" aria-expanded="false" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="mainNavigation">
           <ul class="navbar-nav ms-auto align-items-lg-center">
+            <li class="nav-item"><a class="nav-link" href="#miurwood">Miurwood</a></li>
+            <li class="nav-item"><a class="nav-link" href="#agency">Detective agency</a></li>
             <li class="nav-item"><a class="nav-link" href="#case-files">Case files</a></li>
             <li class="nav-item"><a class="nav-link" href="#influences">Influences</a></li>
             <li class="nav-item"><a class="nav-link" href="#field-notes">Field notes</a></li>
@@ -441,21 +544,21 @@
       <div class="container">
         <div class="row align-items-center g-5">
           <div class="col-lg-8">
-            <p class="eyebrow mb-0">JGPF // Public records division</p>
+            <p class="eyebrow mb-0">MDA // Miurwood public records division</p>
             <h1>Scenes under<br><span>investigation.</span></h1>
-            <p class="hero-copy">An archive of five interactive 3D scenes, built with Babylon.js for a University of the West of Scotland game development project. Enter a file to explore each scene.</p>
+            <p class="hero-copy">An archive of five interactive 3D scenes set in and around Miurwood, a remote town in the Scottish Highlands. Built with Babylon.js for a University of the West of Scotland game development project.</p>
             <div class="d-flex flex-wrap gap-3 mt-4">
               <a class="btn button-accent px-4 py-2" href="#case-files">Browse case files</a>
               <a class="btn button-outline px-4 py-2" href="#influences">Read the background</a>
             </div>
-            <p class="agency-notice mb-0">This agency and its records-office framing are fictional. The scenes are student work; this archive presents them as a themed portfolio.</p>
+            <p class="agency-notice mb-0">Miurwood, its council and the Miurwood Detective Agency are fictional. The scenes are student work; this archive presents them as a themed portfolio.</p>
           </div>
           <div class="col-lg-4">
             <aside class="hero-record ms-lg-auto" aria-label="Project summary">
               <p class="meta-label mb-0">Archive summary</p>
               <dl>
                 <dt>Collection</dt>
-                <dd>Interactive environments</dd>
+                <dd>Miurwood environments</dd>
                 <dt>Files catalogued</dt>
                 <dd>05 scene records</dd>
                 <dt>Rendering technology</dt>
@@ -465,6 +568,48 @@
             </aside>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="content-section pb-0" id="miurwood">
+      <div class="container">
+        <div class="section-heading">
+          <span class="section-index">00 / Town record</span>
+          <h2>Miurwood</h2>
+        </div>
+        <article class="town-record" aria-label="Miurwood Council record">
+          <img class="town-seal" src="assets/miurwood-council-seal.svg" alt="Official seal of Miurwood Council">
+          <div>
+            <span class="meta-label">Miurwood Council // Highland authority</span>
+            <h3>Clach, coille, agus cothrom</h3>
+            <p>Stone, forest and opportunity — the guiding motto of Miurwood Council, which is represented on the town's official seal. The emblem combines a Highland stag, a stone watchtower, a mountain loch and a Scots thistle.</p>
+            <dl class="town-facts">
+              <div><dt>Established</dt><dd>1896</dd></div>
+              <div><dt>Region</dt><dd>Scottish Highlands</dd></div>
+              <div><dt>Public motto</dt><dd>Stone &amp; Providence</dd></div>
+            </dl>
+            <a class="case-link mt-3" href="miurwood.html">Read the Miurwood record</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="content-section pb-0" id="agency">
+      <div class="container">
+        <article class="agency-record" aria-label="Miurwood Detective Agency record">
+          <img class="agency-logo" src="assets/miurwood-detective-agency.svg" alt="Miurwood Detective Agency logo">
+          <div>
+            <span class="meta-label">Agency record // MDA-01</span>
+            <h3>Miurwood Detective Agency</h3>
+            <p>Founded above the former watchmaker's shop on High Street, MDA handles missing-person inquiries, insurance fraud, stolen goods and cold cases for communities across Loch Muir. Its investigators favour patient local knowledge over spectacle: interview first, follow the physical evidence, and never forget who holds a grudge.</p>
+            <dl class="town-facts">
+              <div><dt>Office</dt><dd>High Street, Miurwood</dd></div>
+              <div><dt>Founded</dt><dd>1978</dd></div>
+              <div><dt>Specialism</dt><dd>Highland enquiries</dd></div>
+            </dl>
+            <a class="case-link mt-3" href="agency.html">View agency history</a>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -478,13 +623,13 @@
         <div class="row g-3">
           <div class="col-sm-6 col-lg-4">
             <article class="case-card">
-              <div><span class="file-number">File 001</span><h3>Gangsters Hideout</h3><p>Interactive Babylon.js environment that explores basic shapes, lighting, music loops and sets the mood of the project.</p></div>
+              <div><span class="file-number">File 001</span><h3>Gangsters Hideout</h3><p>A derelict Miurwood hideout used by the Northbrae Mob. The scene explores basic shapes, lighting and music loops while establishing the town's criminal underworld.</p></div>
               <a class="case-link" href="element1/index.html">Open scene</a>
             </article>
           </div>
           <div class="col-sm-6 col-lg-4">
             <article class="case-card">
-              <div><span class="file-number">File 002</span><h3>Snowy Village</h3><p>Interactive Babylon.js environment that builds on the concepts introduced in Scene One, having a full 3d enviornment of a snowy village with controllable audio GUI and a snowfall effect, this scene expands on the connected narrative idea.</p></div>
+              <div><span class="file-number">File 002</span><h3>Snowy Village</h3><p>A winter view of Miurwood, with its council roads cut through by snowfall. This scene builds on the hideout's events and adds a controllable audio GUI.</p></div>
               <a class="case-link" href="element2/index.html">Open scene</a>
             </article>
           </div>
@@ -642,8 +787,8 @@
 
   <footer>
     <div class="container d-flex flex-wrap justify-content-between gap-2">
-      <span>JGPF // Interactive scene archive</span>
-      <span>Fictional agency presentation · Student project</span>
+      <span>MDA // Miurwood scene archive</span>
+      <span>Fictional Miurwood Council and agency record · Student project</span>
     </div>
   </footer>
 

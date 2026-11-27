@@ -1,0 +1,209 @@
+html,
+body {
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: #101316;
+  color: #f3ead8;
+  font-family: Georgia, serif;
+}
+
+.game-container {
+  position: relative;
+  width: min(800px, 100vw);
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+  background: #101316;
+  box-shadow: 0 0 36px #000b;
+}
+
+#renderCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.game-hud {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  pointer-events: auto;
+  z-index: 5;
+}
+
+.combat-readout {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.aim-reticle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.aim-reticle::before,
+.aim-reticle::after {
+  position: absolute;
+  content: "";
+  background: #fff3d4;
+  box-shadow: 0 0 2px #15110d;
+}
+
+.aim-reticle::before {
+  top: 6px;
+  left: 0;
+  width: 14px;
+  height: 2px;
+}
+
+.aim-reticle::after {
+  top: 0;
+  left: 6px;
+  width: 2px;
+  height: 14px;
+}
+
+.game-help {
+  align-self: center;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: #17120fbb;
+  color: #e8dcc5;
+  font: 12px Georgia, serif;
+  pointer-events: none;
+}
+
+.game-button,
+.interaction-prompt {
+  border: 1px solid #c9ab73;
+  border-radius: 4px;
+  padding: 8px 12px;
+  color: #fff5df;
+  background: #17120fdd;
+  font: 14px Georgia, serif;
+  cursor: pointer;
+}
+
+.game-button:hover,
+.interaction-prompt:hover {
+  background: #443322ee;
+}
+
+.game-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.game-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 60px;
+  transform: translateX(-50%);
+  max-width: 90%;
+  padding: 8px 12px;
+  border: 1px solid #c9ab73;
+  border-radius: 4px;
+  background: #17120fee;
+  color: #fff5df;
+  text-align: center;
+}
+
+.interaction-prompt {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  max-width: 90%;
+  pointer-events: auto;
+  white-space: normal;
+}
+
+.game-panel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(360px, calc(100% - 32px));
+  max-height: calc(100% - 80px);
+  overflow: auto;
+  transform: translate(-50%, -50%);
+  padding: 18px;
+  border: 1px solid #c9ab73;
+  border-radius: 5px;
+  background: #17120ff2;
+  box-shadow: 0 8px 28px #000b;
+  color: #f3ead8;
+  z-index: 4;
+}
+
+.win-screen {
+  text-align: center;
+}
+
+.game-panel h2,
+.game-panel h3 {
+  margin: 0 0 10px;
+  color: #e4c990;
+}
+
+.game-panel p {
+  line-height: 1.45;
+}
+
+.dialogue-panel p {
+  white-space: pre-line;
+}
+
+.dialogue-options {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.dialogue-options .game-button {
+  width: 100%;
+}
+
+.inventory-items article {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #69543a;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 560px) {
+  .game-hud {
+    gap: 5px;
+  }
+
+  .game-help {
+    display: none;
+  }
+
+  .combat-readout {
+    display: block;
+    margin-left: 0;
+  }
+
+  .game-button {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+}

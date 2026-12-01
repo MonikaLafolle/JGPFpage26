@@ -316590,35 +316590,44 @@ function createCharacterController(data) {
       toast.hidden = true;
     }, 3000);
   };
-  const windAudio = new Audio("../village/assets/audio/ColdWind.wav");
+  const windAudio = new Audio(projectUrl("village", "assets/audio/ColdWind.wav"));
   windAudio.loop = true;
   windAudio.volume = 0.35;
-  let audioEnabled = false;
+  let audioEnabled = true;
+  let audioNeedsGesture = false;
   const updateAudioButton = () => {
-    audioButton.textContent = `Wind audio: ${audioEnabled ? "On" : "Off"}`;
-    audioButton.setAttribute("aria-pressed", String(audioEnabled));
+    audioButton.textContent = audioNeedsGesture ? "Enable wind audio" : `Wind audio: ${audioEnabled ? "On" : "Off"}`;
+    audioButton.setAttribute("aria-pressed", String(audioEnabled && !audioNeedsGesture));
   };
   const playWindAudio = async () => {
     try {
       await windAudio.play();
-      audioEnabled = true;
-    } catch (error) {
-      console.error("Failed to play Player04 wind audio", error);
-      showToast(error instanceof DOMException && error.name === "NotAllowedError" ? "Your browser blocked wind audio. Try again." : "Wind audio could not be loaded. Check the audio asset.");
-    } finally {
+      audioNeedsGesture = false;
       updateAudioButton();
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "NotAllowedError") {
+        audioNeedsGesture = true;
+        updateAudioButton();
+        return;
+      }
+      console.error("Failed to play Player04 wind audio", error);
+      audioNeedsGesture = true;
+      updateAudioButton();
+      showToast("Wind audio could not be loaded. Try enabling it again.");
     }
   };
   audioButton.addEventListener("click", () => {
-    if (audioEnabled) {
+    if (audioEnabled && !audioNeedsGesture && !windAudio.paused) {
       audioEnabled = false;
       windAudio.pause();
       updateAudioButton();
       return;
     }
+    audioEnabled = true;
+    audioNeedsGesture = false;
     playWindAudio();
   });
-  updateAudioButton();
+  playWindAudio();
   const showInventory = () => {
     inventoryItems.replaceChildren();
     if (clues.size === 0) {

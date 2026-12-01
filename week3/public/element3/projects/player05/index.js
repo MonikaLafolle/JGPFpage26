@@ -292971,15 +292971,10 @@ function createCharacterController(office) {
   const countLabel = root.querySelector(".evidence-count");
   const collected = new Map;
   const musicButton = root.querySelector(".music-button");
-  const backgroundMusic = new Audio("../../../element1/assets/audio/Noir.wav");
-  backgroundMusic.loop = true;
-  backgroundMusic.volume = 0.35;
-  backgroundMusic.preload = "auto";
+  let audioEngine = null;
+  let backgroundMusic = null;
+  let backgroundMusicStarted = false;
   let backgroundMusicPlaying = false;
-  backgroundMusic.addEventListener("error", () => {
-    console.error("Failed to load Player05 background music", backgroundMusic.currentSrc, backgroundMusic.error);
-    showToast("Background music could not be loaded. Check that Noir.wav is available.");
-  });
   let caseFileCollected = false;
   let toastTimer = 0;
   let currentSection = "desk";
@@ -293106,11 +293101,23 @@ function createCharacterController(office) {
   musicButton.addEventListener("click", async () => {
     musicButton.disabled = true;
     try {
+      if (!audioEngine) {
+        audioEngine = await CreateAudioEngineAsync();
+        await audioEngine.unlockAsync();
+      }
+      if (!backgroundMusic) {
+        backgroundMusic = await CreateStreamingSoundAsync("player05-background-music", "./assets/audio/Noir.wav", { loop: true }, audioEngine);
+      }
       if (backgroundMusicPlaying) {
         backgroundMusic.pause();
         backgroundMusicPlaying = false;
       } else {
-        await backgroundMusic.play();
+        if (backgroundMusicStarted)
+          backgroundMusic.resume();
+        else {
+          backgroundMusic.play();
+          backgroundMusicStarted = true;
+        }
         backgroundMusicPlaying = true;
       }
       musicButton.textContent = backgroundMusicPlaying ? "\uD83D\uDD0A" : "\uD83D\uDD07";
@@ -293119,13 +293126,8 @@ function createCharacterController(office) {
       musicButton.title = label;
       musicButton.setAttribute("aria-pressed", String(backgroundMusicPlaying));
     } catch (error) {
-      console.error("Failed to play Player05 background music", backgroundMusic.currentSrc, error);
-      showToast("Background music could not be played. Check that Noir.wav is available.");
-      backgroundMusicPlaying = false;
-      musicButton.textContent = "\uD83D\uDD07";
-      musicButton.setAttribute("aria-label", "Turn background music on");
-      musicButton.title = "Turn background music on";
-      musicButton.setAttribute("aria-pressed", "false");
+      console.error("Failed to toggle background music", error);
+      showToast("Background music could not be loaded. Please try again.");
     } finally {
       musicButton.disabled = false;
     }

@@ -318457,7 +318457,7 @@ async function main() {
       return;
     const shouldResume = !backgroundAudioMuted && !backgroundAudioNeedsGesture && !backgroundAudio.paused;
     currentBackgroundTrack = track;
-    backgroundAudio.src = track === "noir" ? "../../../element1/assets/audio/Noir.wav" : "../village/assets/audio/ColdWind.wav";
+    backgroundAudio.src = track === "noir" ? projectUrl("playerFin", "assets/audio/Noir.wav") : projectUrl("village", "assets/audio/ColdWind.wav");
     backgroundAudio.load();
     if (shouldResume)
       playBackgroundAudio();

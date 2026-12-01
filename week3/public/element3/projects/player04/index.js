@@ -316062,6 +316062,183 @@ function createGangPistol(scene, wielder) {
   return root;
 }
 
+// projects/detectiveAnimations.ts
+var DETECTIVE_MODEL_SCALE = 0.00716;
+var DETECTIVE_WALK_FACING_OFFSET = Math.PI;
+function addPositionAnimation(group, target, frames) {
+  const animation = new Animation(`${group.name} ${target.name} position`, "position", 30, Animation.ANIMATIONTYPE_VECTOR3, Animation.ANIMATIONLOOPMODE_CYCLE);
+  animation.setKeys(frames);
+  group.addTargetedAnimation(animation, target);
+}
+function addRotationAnimation(group, target, axis, frames, restOffsets = [], dynamicOffsetInParentSpace = false) {
+  const rest = target.rotationQuaternion?.clone() ?? Quaternion.FromEulerVector(target.rotation);
+  const animation = new Animation(`${group.name} ${target.name} rotation`, "rotationQuaternion", 30, Animation.ANIMATIONTYPE_QUATERNION, Animation.ANIMATIONLOOPMODE_CYCLE);
+  animation.setKeys(frames.map(({ frame, value }) => {
+    const pose = restOffsets.reduce((rotation, offset) => Quaternion.RotationAxis(offset.axis, offset.value).multiply(rotation), rest.clone());
+    const dynamicOffset = Quaternion.RotationAxis(axis, value);
+    return {
+      frame,
+      value: dynamicOffsetInParentSpace ? dynamicOffset.multiply(pose) : pose.multiply(dynamicOffset)
+    };
+  }));
+  group.addTargetedAnimation(animation, target);
+}
+function createDetectiveAnimations(scene) {
+  const pelvis = scene.getTransformNodeByName("pelvis_01");
+  const leftThigh = scene.getTransformNodeByName("thigh.L_023");
+  const rightThigh = scene.getTransformNodeByName("thigh.R_028");
+  const leftArm = scene.getTransformNodeByName("upper_arm.L_08");
+  const rightArm = scene.getTransformNodeByName("upper_arm.R_016");
+  if (!pelvis || !leftThigh || !rightThigh || !leftArm || !rightArm) {
+    console.error("Could not animate detective model: expected rig bones were not found.");
+    return;
+  }
+  const idle = new AnimationGroup("detective idle", scene);
+  const walk = new AnimationGroup("detective walk", scene);
+  const jump = new AnimationGroup("detective jump", scene);
+  const basePosition = pelvis.position.clone();
+  const leftArmRestPose = [{ axis: Vector3.Forward(), value: 0.65 }];
+  const rightArmRestPose = [{ axis: Vector3.Forward(), value: -0.65 }];
+  addPositionAnimation(idle, pelvis, [
+    { frame: 0, value: basePosition },
+    { frame: 30, value: basePosition.add(new Vector3(0, 0.006, 0)) },
+    { frame: 60, value: basePosition }
+  ]);
+  addPositionAnimation(walk, pelvis, [
+    { frame: 0, value: basePosition },
+    { frame: 8, value: basePosition.add(new Vector3(0, 0.025, 0)) },
+    { frame: 16, value: basePosition },
+    { frame: 24, value: basePosition.add(new Vector3(0, 0.025, 0)) },
+    { frame: 32, value: basePosition }
+  ]);
+  addPositionAnimation(jump, pelvis, [
+    { frame: 0, value: basePosition },
+    { frame: 6, value: basePosition.add(new Vector3(0, 0.025, 0)) },
+    { frame: 18, value: basePosition.add(new Vector3(0, 0.025, 0)) },
+    { frame: 30, value: basePosition }
+  ]);
+  addRotationAnimation(idle, pelvis, Vector3.Right(), [
+    { frame: 0, value: 0 },
+    { frame: 30, value: 0.012 },
+    { frame: 60, value: 0 }
+  ]);
+  addRotationAnimation(idle, leftArm, Vector3.Right(), [
+    { frame: 0, value: 0 },
+    { frame: 30, value: 0.025 },
+    { frame: 60, value: 0 }
+  ], leftArmRestPose);
+  addRotationAnimation(idle, rightArm, Vector3.Right(), [
+    { frame: 0, value: 0 },
+    { frame: 30, value: -0.025 },
+    { frame: 60, value: 0 }
+  ], rightArmRestPose);
+  addRotationAnimation(walk, leftThigh, Vector3.Right(), [
+    { frame: 0, value: 0 },
+    { frame: 8, value: 0.32 },
+    { frame: 16, value: 0 },
+    { frame: 24, value: -0.32 },
+    { frame: 32, value: 0 }
+  ]);
+  addRotationAnimation(walk, rightThigh, Vector3.Right(), [
+    { frame: 0, value: 0 },
+    { frame: 8, value: -0.32 },
+    { frame: 16, value: 0 },
+    { frame: 24, value: 0.32 },
+    { frame: 32, value: 0 }
+  ]);
+  addRotationAnimation(walk, leftArm, Vector3.Right(), [
+    { frame: 0, value: 0 },
+    { frame: 8, value: -0.16 },
+    { frame: 16, value: 0 },
+    { frame: 24, value: 0.16 },
+    { frame: 32, value: 0 }
+  ], leftArmRestPose);
+  addRotationAnimation(walk, rightArm, Vector3.Right(), [
+    { frame: 0, value: 0 },
+    { frame: 8, value: 0.16 },
+    { frame: 16, value: 0 },
+    { frame: 24, value: -0.16 },
+    { frame: 32, value: 0 }
+  ], rightArmRestPose);
+  addRotationAnimation(jump, leftArm, Vector3.Forward(), [
+    { frame: 0, value: 0 },
+    { frame: 6, value: -0.95 },
+    { frame: 18, value: -0.95 },
+    { frame: 30, value: 0 }
+  ], leftArmRestPose, true);
+  addRotationAnimation(jump, rightArm, Vector3.Forward(), [
+    { frame: 0, value: 0 },
+    { frame: 6, value: 0.95 },
+    { frame: 18, value: 0.95 },
+    { frame: 30, value: 0 }
+  ], rightArmRestPose, true);
+  addRotationAnimation(jump, leftThigh, Vector3.Right(), [
+    { frame: 0, value: 0 },
+    { frame: 6, value: 0.24 },
+    { frame: 18, value: 0.24 },
+    { frame: 30, value: 0 }
+  ]);
+  addRotationAnimation(jump, rightThigh, Vector3.Right(), [
+    { frame: 0, value: 0 },
+    { frame: 6, value: 0.24 },
+    { frame: 18, value: 0.24 },
+    { frame: 30, value: 0 }
+  ]);
+  return { idle, walk, jump };
+}
+
+// projects/snowfall.ts
+function createSnowfallEffect(scene, extent) {
+  const texture = new DynamicTexture("snow particle texture", { width: 32, height: 32 }, scene, false);
+  const context = texture.getContext();
+  const gradient = context.createRadialGradient(16, 16, 1, 16, 16, 15);
+  gradient.addColorStop(0, "rgba(255,255,255,1)");
+  gradient.addColorStop(0.45, "rgba(240,248,255,0.9)");
+  gradient.addColorStop(1, "rgba(220,235,255,0)");
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 32, 32);
+  texture.update();
+  const snowfall = new ParticleSystem("snowfall", 1600, scene);
+  snowfall.particleTexture = texture;
+  snowfall.emitter = new Vector3(0, 22, 0);
+  snowfall.minEmitBox = new Vector3(-extent, 0, -extent);
+  snowfall.maxEmitBox = new Vector3(extent, 0, extent);
+  snowfall.color1 = new Color4(0.9, 0.96, 1, 0.75);
+  snowfall.color2 = new Color4(1, 1, 1, 0.9);
+  snowfall.colorDead = new Color4(0.85, 0.92, 1, 0);
+  snowfall.minSize = 0.08;
+  snowfall.maxSize = 0.18;
+  snowfall.minLifeTime = 6;
+  snowfall.maxLifeTime = 12;
+  snowfall.emitRate = 180;
+  snowfall.gravity = new Vector3(0, -1.6, 0);
+  snowfall.direction1 = new Vector3(-0.2, -1, -0.15);
+  snowfall.direction2 = new Vector3(0.2, -1, 0.15);
+  snowfall.minEmitPower = 0.2;
+  snowfall.maxEmitPower = 0.55;
+  snowfall.start();
+}
+
+// sitePaths.ts
+function deploymentPrefix() {
+  const pathname = window.location.pathname;
+  const projectsIndex = pathname.indexOf("/projects/");
+  if (projectsIndex >= 0) {
+    return pathname.slice(0, projectsIndex).replace(/\/+$/, "");
+  }
+  if (pathname.endsWith("/")) {
+    return pathname.replace(/\/+$/, "");
+  }
+  const lastSlash = pathname.lastIndexOf("/");
+  return lastSlash > 0 ? pathname.slice(0, lastSlash) : "";
+}
+function projectPath(project) {
+  return `${deploymentPrefix()}/projects/${project}/`;
+}
+function projectUrl(project, search = "") {
+  return `${projectPath(project)}${search}`;
+}
+
 // projects/player04/createStartScene.ts
 function material2(scene, name, color, emissive = Color3.Black()) {
   const result = new StandardMaterial(name, scene);
@@ -316164,6 +316341,18 @@ function createForest(scene, data) {
   }
   data.playerStartPosition = new Vector3(0, 1.1, 54);
 }
+function createSkybox(scene) {
+  const skybox = MeshBuilder.CreateBox("village skybox", { size: 150 }, scene);
+  const material = new StandardMaterial("village skybox material", scene);
+  material.backFaceCulling = false;
+  material.reflectionTexture = new CubeTexture(`${projectPath("village")}assets/textures/skybox/skybox`, scene);
+  material.reflectionTexture.coordinatesMode = Texture.SKYBOX_MODE;
+  material.diffuseColor = Color3.Black();
+  material.specularColor = Color3.Black();
+  skybox.material = material;
+  skybox.isPickable = false;
+  return skybox;
+}
 function createClue(scene, data, id, title, description, position) {
   const mesh = MeshBuilder.CreateBox(`clue-${id}`, { size: 0.55 }, scene);
   mesh.position.copyFrom(position);
@@ -316195,22 +316384,25 @@ function createEnemies(scene, data) {
     return { body, head, health: 2, shotCooldown: 1.5 + index * 0.5 };
   });
 }
-function loadFarmer(scene, data) {
+function loadDetective(scene, data) {
   const manager = new AssetsManager(scene);
-  const task = manager.addMeshTask("farmer model", "", "./assets/men/", "Farmer.gltf");
+  const task = manager.addMeshTask("detective model", "", projectPath("low_poly_detective"), "scene.gltf");
   task.onSuccess = (loaded) => {
     const root = loaded.loadedMeshes[0];
     if (!root)
       return;
-    const pivot = new TransformNode("farmer pivot", scene);
+    const pivot = new TransformNode("detective pivot", scene);
+    pivot.scaling.setAll(DETECTIVE_MODEL_SCALE);
     root.parent = pivot;
     data.farmer = pivot;
-    data.farmerIdleAnimation = loaded.loadedAnimationGroups.find((group) => group.name === "Idle");
-    data.farmerWalkAnimation = loaded.loadedAnimationGroups.find((group) => group.name === "Walk");
+    const animations = createDetectiveAnimations(scene);
+    data.farmerIdleAnimation = animations?.idle;
+    data.farmerWalkAnimation = animations?.walk;
+    data.farmerJumpAnimation = animations?.jump;
     data.farmerIdleAnimation?.start(true);
   };
   task.onError = (_task, message, exception) => {
-    console.error("Could not load Player04 farmer model:", message, exception);
+    console.error("Could not load Player04 detective model:", message, exception);
   };
   manager.load();
 }
@@ -316235,12 +316427,14 @@ async function createStartScene(engine) {
   const havok = await getHavok();
   scene.enablePhysics(new Vector3(0, -9.81, 0), new HavokPlugin(true, havok));
   createForest(scene, data);
+  createSnowfallEffect(scene, 54);
+  createSkybox(scene);
   data.camera = new ArcRotateCamera("player camera", Math.PI / 2, 1.25, 6, data.playerStartPosition.clone(), scene);
   createClue(scene, data, "ledger", "Weather station ledger", "A logbook records repeated late-night visits from an unregistered vehicle.", new Vector3(20, 1.2, 18));
   createClue(scene, data, "tire-tracks", "Fresh tire tracks", "Heavy vehicle tracks lead off the road toward the old timber yard.", new Vector3(-4, 0.2, -8));
   createClue(scene, data, "radio", "Damaged radio", "A radio message mentions the gang's rendezvous further down this road.", new Vector3(12, 0.4, -17));
   createEnemies(scene, data);
-  loadFarmer(scene, data);
+  loadDetective(scene, data);
   return data;
 }
 
@@ -316249,24 +316443,38 @@ function createRunScene(runScene) {
   runScene.scene.onAfterRenderObservable.add(() => {});
 }
 
-// sitePaths.ts
-function deploymentPrefix() {
-  const pathname = window.location.pathname;
-  const projectsIndex = pathname.indexOf("/projects/");
-  if (projectsIndex >= 0) {
-    return pathname.slice(0, projectsIndex).replace(/\/+$/, "");
-  }
-  if (pathname.endsWith("/")) {
-    return pathname.replace(/\/+$/, "");
-  }
-  const lastSlash = pathname.lastIndexOf("/");
-  return lastSlash > 0 ? pathname.slice(0, lastSlash) : "";
+// projects/gunshotAudio.ts
+var voices = Array.from({ length: 6 }, () => {
+  const voice = new Audio(projectUrl("shared", "assets/audio/revolver-shot.wav"));
+  voice.preload = "auto";
+  voice.volume = 0.55;
+  return voice;
+});
+var nextVoice = 0;
+function playGunshot() {
+  const voice = voices[nextVoice];
+  nextVoice = (nextVoice + 1) % voices.length;
+  voice.currentTime = 0;
+  voice.play().catch((error) => {
+    console.error("Could not play revolver shot sound:", error);
+  });
 }
-function projectPath(project) {
-  return `${deploymentPrefix()}/projects/${project}/`;
-}
-function projectUrl(project, search = "") {
-  return `${projectPath(project)}${search}`;
+
+// projects/reloadAudio.ts
+var voices2 = Array.from({ length: 4 }, () => {
+  const voice = new Audio(projectUrl("shared", "assets/audio/revolver-reload.wav"));
+  voice.preload = "auto";
+  voice.volume = 0.5;
+  return voice;
+});
+var nextVoice2 = 0;
+function playReloadSound() {
+  const voice = voices2[nextVoice2];
+  nextVoice2 = (nextVoice2 + 1) % voices2.length;
+  voice.currentTime = 0;
+  voice.play().catch((error) => {
+    console.error("Could not play revolver reload sound:", error);
+  });
 }
 
 // projects/player04/createCharacterController.ts
@@ -316275,6 +316483,7 @@ function createHud(game) {
     <div class="game-hud">
       <button id="player04-first-person" class="game-button" type="button" disabled>Enter first person</button>
       <button id="player04-inventory-button" class="game-button" type="button">Clues (Esc)</button>
+      <button id="player04-audio-button" class="game-button" type="button" aria-pressed="true">Wind audio: On</button>
       <span id="player04-help" class="game-help">WASD move · drag to look · click prompts to interact</span>
       <span id="player04-evidence" class="game-help">Forest evidence: 0/3</span>
       <span id="player04-combat-readout" class="game-help combat-readout" hidden></span>
@@ -316313,6 +316522,7 @@ function createCharacterController(data) {
   };
   const firstPersonButton = get("player04-first-person");
   const inventoryButton = get("player04-inventory-button");
+  const audioButton = get("player04-audio-button");
   const help = get("player04-help");
   const evidenceProgress = get("player04-evidence");
   const combatReadout = get("player04-combat-readout");
@@ -316380,6 +316590,35 @@ function createCharacterController(data) {
       toast.hidden = true;
     }, 3000);
   };
+  const windAudio = new Audio("../village/assets/audio/ColdWind.wav");
+  windAudio.loop = true;
+  windAudio.volume = 0.35;
+  let audioEnabled = false;
+  const updateAudioButton = () => {
+    audioButton.textContent = `Wind audio: ${audioEnabled ? "On" : "Off"}`;
+    audioButton.setAttribute("aria-pressed", String(audioEnabled));
+  };
+  const playWindAudio = async () => {
+    try {
+      await windAudio.play();
+      audioEnabled = true;
+    } catch (error) {
+      console.error("Failed to play Player04 wind audio", error);
+      showToast(error instanceof DOMException && error.name === "NotAllowedError" ? "Your browser blocked wind audio. Try again." : "Wind audio could not be loaded. Check the audio asset.");
+    } finally {
+      updateAudioButton();
+    }
+  };
+  audioButton.addEventListener("click", () => {
+    if (audioEnabled) {
+      audioEnabled = false;
+      windAudio.pause();
+      updateAudioButton();
+      return;
+    }
+    playWindAudio();
+  });
+  updateAudioButton();
   const showInventory = () => {
     inventoryItems.replaceChildren();
     if (clues.size === 0) {
@@ -316441,6 +316680,7 @@ function createCharacterController(data) {
     }
     if (!pistol.fire())
       return;
+    playGunshot();
     ammunition--;
     const hit = scene.pickWithRay(camera.getForwardRay(80), (mesh) => data.gang.some((enemy) => enemy.body === mesh && enemy.health > 0));
     if (hit?.hit && hit.pickedMesh) {
@@ -316470,6 +316710,7 @@ function createCharacterController(data) {
   const reload = () => {
     if (paused || ammunition === 7 || reserve === 0 || pistol.isReloading())
       return;
+    playReloadSound();
     const loaded = Math.min(7 - ammunition, reserve);
     const empty = ammunition === 0;
     showToast(empty ? "Reloading empty cylinder..." : "Topping off the cylinder...");
@@ -316499,6 +316740,7 @@ function createCharacterController(data) {
       const distance = towardPlayer.length();
       if (distance < 1)
         continue;
+      playGunshot();
       towardPlayer.normalize();
       const bullet = MeshBuilder.CreateSphere("incoming gang bullet", { diameter: 0.12, segments: 6 }, scene);
       bullet.position.copyFrom(origin);
@@ -316719,6 +316961,7 @@ function createCharacterController(data) {
         previousCameraState = undefined;
       }
       pistol.root.setEnabled(false);
+      characterOrientation = Quaternion.RotationYawPitchRoll(camera.alpha + Math.PI / 2, 0, 0);
     }
     wasFirstPerson = firstPersonMode;
     if (!data.ambushStarted && position.z < -23)
@@ -316734,14 +316977,16 @@ function createCharacterController(data) {
       data.farmer.setEnabled(!firstPersonMode);
       const velocity = characterController.getVelocity();
       const moving = velocity.x * velocity.x + velocity.z * velocity.z > 0.01;
-      const animation = moving ? data.farmerWalkAnimation : data.farmerIdleAnimation;
+      const airborne = characterState === "START_JUMP" || characterState === "IN_AIR";
+      const animation = airborne ? data.farmerJumpAnimation : moving ? data.farmerWalkAnimation : data.farmerIdleAnimation;
       if (animation && !animation.isPlaying) {
         data.farmerIdleAnimation?.stop();
         data.farmerWalkAnimation?.stop();
+        data.farmerJumpAnimation?.stop();
         animation.start(true);
       }
       if (moving) {
-        data.farmer.rotationQuaternion = Quaternion.RotationYawPitchRoll(Math.atan2(velocity.x, velocity.z), 0, 0);
+        data.farmer.rotationQuaternion = Quaternion.RotationYawPitchRoll(Math.atan2(velocity.x, velocity.z) + DETECTIVE_WALK_FACING_OFFSET, 0, 0);
       }
     }
     for (const clue of data.evidence) {

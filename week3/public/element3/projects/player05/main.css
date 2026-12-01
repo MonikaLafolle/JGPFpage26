@@ -133,6 +133,16 @@ body {
   background: rgb(18 24 31 / 58%);
 }
 
+.office-button.music-button {
+  flex: 0 0 42px;
+  width: 42px;
+  min-width: 42px;
+  height: 42px;
+  min-height: 42px;
+  padding: 0;
+  font-size: 16px;
+}
+
 .office-button--primary {
   border-color: #d0a262;
   background: #78552e;

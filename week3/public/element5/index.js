@@ -315872,6 +315872,151 @@ async function getHavok() {
   });
 }
 
+// projects/detectiveAnimations.ts
+var DETECTIVE_MODEL_SCALE = 0.00716;
+var DETECTIVE_WALK_FACING_OFFSET = Math.PI;
+function addPositionAnimation(group, target, frames) {
+  const animation = new Animation(`${group.name} ${target.name} position`, "position", 30, Animation.ANIMATIONTYPE_VECTOR3, Animation.ANIMATIONLOOPMODE_CYCLE);
+  animation.setKeys(frames);
+  group.addTargetedAnimation(animation, target);
+}
+function addRotationAnimation(group, target, axis, frames, restOffsets = [], dynamicOffsetInParentSpace = false) {
+  const rest = target.rotationQuaternion?.clone() ?? Quaternion.FromEulerVector(target.rotation);
+  const animation = new Animation(`${group.name} ${target.name} rotation`, "rotationQuaternion", 30, Animation.ANIMATIONTYPE_QUATERNION, Animation.ANIMATIONLOOPMODE_CYCLE);
+  animation.setKeys(frames.map(({ frame, value }) => {
+    const pose = restOffsets.reduce((rotation, offset) => Quaternion.RotationAxis(offset.axis, offset.value).multiply(rotation), rest.clone());
+    const dynamicOffset = Quaternion.RotationAxis(axis, value);
+    return {
+      frame,
+      value: dynamicOffsetInParentSpace ? dynamicOffset.multiply(pose) : pose.multiply(dynamicOffset)
+    };
+  }));
+  group.addTargetedAnimation(animation, target);
+}
+function createDetectiveAnimations(scene) {
+  const pelvis = scene.getTransformNodeByName("pelvis_01");
+  const leftThigh = scene.getTransformNodeByName("thigh.L_023");
+  const rightThigh = scene.getTransformNodeByName("thigh.R_028");
+  const leftArm = scene.getTransformNodeByName("upper_arm.L_08");
+  const rightArm = scene.getTransformNodeByName("upper_arm.R_016");
+  if (!pelvis || !leftThigh || !rightThigh || !leftArm || !rightArm) {
+    console.error("Could not animate detective model: expected rig bones were not found.");
+    return;
+  }
+  const idle = new AnimationGroup("detective idle", scene);
+  const walk = new AnimationGroup("detective walk", scene);
+  const jump = new AnimationGroup("detective jump", scene);
+  const basePosition = pelvis.position.clone();
+  const leftArmRestPose = [{ axis: Vector3.Forward(), value: 0.65 }];
+  const rightArmRestPose = [{ axis: Vector3.Forward(), value: -0.65 }];
+  addPositionAnimation(idle, pelvis, [
+    { frame: 0, value: basePosition },
+    { frame: 30, value: basePosition.add(new Vector3(0, 0.006, 0)) },
+    { frame: 60, value: basePosition }
+  ]);
+  addPositionAnimation(walk, pelvis, [
+    { frame: 0, value: basePosition },
+    { frame: 8, value: basePosition.add(new Vector3(0, 0.025, 0)) },
+    { frame: 16, value: basePosition },
+    { frame: 24, value: basePosition.add(new Vector3(0, 0.025, 0)) },
+    { frame: 32, value: basePosition }
+  ]);
+  addPositionAnimation(jump, pelvis, [
+    { frame: 0, value: basePosition },
+    { frame: 6, value: basePosition.add(new Vector3(0, 0.025, 0)) },
+    { frame: 18, value: basePosition.add(new Vector3(0, 0.025, 0)) },
+    { frame: 30, value: basePosition }
+  ]);
+  addRotationAnimation(idle, pelvis, Vector3.Right(), [
+    { frame: 0, value: 0 },
+    { frame: 30, value: 0.012 },
+    { frame: 60, value: 0 }
+  ]);
+  addRotationAnimation(idle, leftArm, Vector3.Right(), [
+    { frame: 0, value: 0 },
+    { frame: 30, value: 0.025 },
+    { frame: 60, value: 0 }
+  ], leftArmRestPose);
+  addRotationAnimation(idle, rightArm, Vector3.Right(), [
+    { frame: 0, value: 0 },
+    { frame: 30, value: -0.025 },
+    { frame: 60, value: 0 }
+  ], rightArmRestPose);
+  addRotationAnimation(walk, leftThigh, Vector3.Right(), [
+    { frame: 0, value: 0 },
+    { frame: 8, value: 0.32 },
+    { frame: 16, value: 0 },
+    { frame: 24, value: -0.32 },
+    { frame: 32, value: 0 }
+  ]);
+  addRotationAnimation(walk, rightThigh, Vector3.Right(), [
+    { frame: 0, value: 0 },
+    { frame: 8, value: -0.32 },
+    { frame: 16, value: 0 },
+    { frame: 24, value: 0.32 },
+    { frame: 32, value: 0 }
+  ]);
+  addRotationAnimation(walk, leftArm, Vector3.Right(), [
+    { frame: 0, value: 0 },
+    { frame: 8, value: -0.16 },
+    { frame: 16, value: 0 },
+    { frame: 24, value: 0.16 },
+    { frame: 32, value: 0 }
+  ], leftArmRestPose);
+  addRotationAnimation(walk, rightArm, Vector3.Right(), [
+    { frame: 0, value: 0 },
+    { frame: 8, value: 0.16 },
+    { frame: 16, value: 0 },
+    { frame: 24, value: -0.16 },
+    { frame: 32, value: 0 }
+  ], rightArmRestPose);
+  addRotationAnimation(jump, leftArm, Vector3.Forward(), [
+    { frame: 0, value: 0 },
+    { frame: 6, value: -0.95 },
+    { frame: 18, value: -0.95 },
+    { frame: 30, value: 0 }
+  ], leftArmRestPose, true);
+  addRotationAnimation(jump, rightArm, Vector3.Forward(), [
+    { frame: 0, value: 0 },
+    { frame: 6, value: 0.95 },
+    { frame: 18, value: 0.95 },
+    { frame: 30, value: 0 }
+  ], rightArmRestPose, true);
+  addRotationAnimation(jump, leftThigh, Vector3.Right(), [
+    { frame: 0, value: 0 },
+    { frame: 6, value: 0.24 },
+    { frame: 18, value: 0.24 },
+    { frame: 30, value: 0 }
+  ]);
+  addRotationAnimation(jump, rightThigh, Vector3.Right(), [
+    { frame: 0, value: 0 },
+    { frame: 6, value: 0.24 },
+    { frame: 18, value: 0.24 },
+    { frame: 30, value: 0 }
+  ]);
+  return { idle, walk, jump };
+}
+
+// sitePaths.ts
+function deploymentPrefix() {
+  const pathname = window.location.pathname;
+  const projectsIndex = pathname.indexOf("/projects/");
+  if (projectsIndex >= 0) {
+    return pathname.slice(0, projectsIndex).replace(/\/+$/, "");
+  }
+  if (pathname.endsWith("/")) {
+    return pathname.replace(/\/+$/, "");
+  }
+  const lastSlash = pathname.lastIndexOf("/");
+  return lastSlash > 0 ? pathname.slice(0, lastSlash) : "";
+}
+function projectPath(project) {
+  return `${deploymentPrefix()}/projects/${project}/`;
+}
+function projectUrl(project, search = "") {
+  return `${projectPath(project)}${search}`;
+}
+
 // projects/playerFin/createStartScene.ts
 var FOREST_EXTENT = 54;
 function makeMaterial(scene, name, color, roughness = 0.9) {
@@ -316128,21 +316273,24 @@ function swingDoor(scene, pivot, from, to, onComplete) {
     }
   });
 }
-function loadFarmer(scene, sceneData) {
+function loadDetective(scene, sceneData) {
   const assetsManager = new AssetsManager(scene);
-  const farmer = assetsManager.addMeshTask("farmer task", "", "./assets/men/", "Farmer.gltf");
+  const detective = assetsManager.addMeshTask("detective task", "", projectPath("low_poly_detective"), "scene.gltf");
   return new Promise((resolve, reject) => {
-    farmer.onSuccess = (task) => {
+    detective.onSuccess = (task) => {
       const root = task.loadedMeshes[0];
       if (!root) {
-        reject(new Error("Farmer asset loaded without a root mesh."));
+        reject(new Error("Detective asset loaded without a root mesh."));
         return;
       }
-      const farmerPivot = new TransformNode("farmer-pivot", scene);
-      root.parent = farmerPivot;
-      sceneData.farmer = farmerPivot;
-      sceneData.farmerIdleAnimation = task.loadedAnimationGroups.find((group) => group.name === "Idle");
-      sceneData.farmerWalkAnimation = task.loadedAnimationGroups.find((group) => group.name === "Walk");
+      const detectivePivot = new TransformNode("detective-pivot", scene);
+      detectivePivot.scaling.setAll(DETECTIVE_MODEL_SCALE);
+      root.parent = detectivePivot;
+      sceneData.farmer = detectivePivot;
+      const animations = createDetectiveAnimations(scene);
+      sceneData.farmerIdleAnimation = animations?.idle;
+      sceneData.farmerWalkAnimation = animations?.walk;
+      sceneData.farmerJumpAnimation = animations?.jump;
       sceneData.farmerIdleAnimation?.start(true);
       resolve();
     };
@@ -316187,8 +316335,8 @@ async function createStartScene(engine) {
   sceneData.interiorScene = interior.sceneData.scene;
   sceneData.interiorSceneData = interior.sceneData;
   await Promise.all([
-    loadFarmer(scene, sceneData),
-    loadFarmer(interior.sceneData.scene, interior.sceneData)
+    loadDetective(scene, sceneData),
+    loadDetective(interior.sceneData.scene, interior.sceneData)
   ]);
   interior.sceneData.farmer?.setEnabled(false);
   const transition = { active: false };
@@ -316267,7 +316415,74 @@ async function createStartScene(engine) {
   return sceneData;
 }
 
+// projects/gunshotAudio.ts
+var voices = Array.from({ length: 6 }, () => {
+  const voice = new Audio(projectUrl("shared", "assets/audio/revolver-shot.wav"));
+  voice.preload = "auto";
+  voice.volume = 0.55;
+  return voice;
+});
+var nextVoice = 0;
+function playGunshot() {
+  const voice = voices[nextVoice];
+  nextVoice = (nextVoice + 1) % voices.length;
+  voice.currentTime = 0;
+  voice.play().catch((error) => {
+    console.error("Could not play revolver shot sound:", error);
+  });
+}
+
+// projects/reloadAudio.ts
+var voices2 = Array.from({ length: 4 }, () => {
+  const voice = new Audio(projectUrl("shared", "assets/audio/revolver-reload.wav"));
+  voice.preload = "auto";
+  voice.volume = 0.5;
+  return voice;
+});
+var nextVoice2 = 0;
+function playReloadSound() {
+  const voice = voices2[nextVoice2];
+  nextVoice2 = (nextVoice2 + 1) % voices2.length;
+  voice.currentTime = 0;
+  voice.play().catch((error) => {
+    console.error("Could not play revolver reload sound:", error);
+  });
+}
+
+// projects/snowfall.ts
+function createSnowfallEffect(scene, extent) {
+  const texture = new DynamicTexture("snow particle texture", { width: 32, height: 32 }, scene, false);
+  const context = texture.getContext();
+  const gradient = context.createRadialGradient(16, 16, 1, 16, 16, 15);
+  gradient.addColorStop(0, "rgba(255,255,255,1)");
+  gradient.addColorStop(0.45, "rgba(240,248,255,0.9)");
+  gradient.addColorStop(1, "rgba(220,235,255,0)");
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 32, 32);
+  texture.update();
+  const snowfall = new ParticleSystem("snowfall", 1600, scene);
+  snowfall.particleTexture = texture;
+  snowfall.emitter = new Vector3(0, 22, 0);
+  snowfall.minEmitBox = new Vector3(-extent, 0, -extent);
+  snowfall.maxEmitBox = new Vector3(extent, 0, extent);
+  snowfall.color1 = new Color4(0.9, 0.96, 1, 0.75);
+  snowfall.color2 = new Color4(1, 1, 1, 0.9);
+  snowfall.colorDead = new Color4(0.85, 0.92, 1, 0);
+  snowfall.minSize = 0.08;
+  snowfall.maxSize = 0.18;
+  snowfall.minLifeTime = 6;
+  snowfall.maxLifeTime = 12;
+  snowfall.emitRate = 180;
+  snowfall.gravity = new Vector3(0, -1.6, 0);
+  snowfall.direction1 = new Vector3(-0.2, -1, -0.15);
+  snowfall.direction2 = new Vector3(0.2, -1, 0.15);
+  snowfall.minEmitPower = 0.2;
+  snowfall.maxEmitPower = 0.55;
+  snowfall.start();
+}
+
 // projects/playerFin/createAmbushScene.ts
+var VILLAGE_ASSETS = `${projectPath("village")}assets`.replace(/\/+$/, "");
 function makeMaterial2(scene, name, color) {
   const result = new StandardMaterial(name, scene);
   result.diffuseColor = color;
@@ -316494,8 +316709,18 @@ async function createAmbushScene(engine, label, continuePrompt) {
   scene.fogMode = Scene.FOGMODE_EXP2;
   scene.fogColor = new Color3(0.32, 0.43, 0.53);
   scene.fogDensity = 0.009;
+  const skybox = MeshBuilder.CreateBox("village skybox", { size: 150 }, scene);
+  const skyMaterial = new StandardMaterial("village skybox material", scene);
+  skyMaterial.backFaceCulling = false;
+  skyMaterial.reflectionTexture = new CubeTexture(`${VILLAGE_ASSETS}/textures/skybox/skybox`, scene);
+  skyMaterial.reflectionTexture.coordinatesMode = Texture.SKYBOX_MODE;
+  skyMaterial.diffuseColor = Color3.Black();
+  skyMaterial.specularColor = Color3.Black();
+  skybox.material = skyMaterial;
+  skybox.isPickable = false;
   const ground = MeshBuilder.CreateGround(`${label} forest trail snow`, { width: 40, height: 54 }, scene);
   ground.material = makeMaterial2(scene, `${label} snow material`, new Color3(0.72, 0.81, 0.89));
+  createSnowfallEffect(scene, 20);
   const groundAggregate = new PhysicsAggregate(ground, PhysicsShapeType.BOX, { mass: 0 }, scene);
   const trail = MeshBuilder.CreateGround(`${label} packed trail`, { width: 5.2, height: 54 }, scene);
   trail.position.y = 0.02;
@@ -316586,6 +316811,7 @@ async function createAmbushScene(engine, label, continuePrompt) {
     }
     if (!pistol.fire())
       return;
+    playGunshot();
     ammunition--;
     const ray = camera.getForwardRay(80);
     const hit = scene.pickWithRay(ray, (mesh) => enemies.some((enemy) => enemy.body === mesh && enemy.health > 0));
@@ -316618,6 +316844,7 @@ async function createAmbushScene(engine, label, continuePrompt) {
   const reload = () => {
     if (paused || ammunition === 7 || reserve === 0 || pistol.isReloading())
       return;
+    playReloadSound();
     const required = 7 - ammunition;
     const loaded = Math.min(required, reserve);
     const empty = ammunition === 0;
@@ -316650,6 +316877,7 @@ async function createAmbushScene(engine, label, continuePrompt) {
       const distance = towardPlayer.length();
       if (distance < 1)
         continue;
+      playGunshot();
       towardPlayer.normalize();
       const bullet = MeshBuilder.CreateSphere(`${label} incoming shot`, { diameter: 0.12, segments: 6 }, scene);
       bullet.position.copyFrom(origin);
@@ -316715,28 +316943,8 @@ async function createAmbushScene(engine, label, continuePrompt) {
   };
 }
 
-// sitePaths.ts
-function deploymentPrefix() {
-  const pathname = window.location.pathname;
-  const projectsIndex = pathname.indexOf("/projects/");
-  if (projectsIndex >= 0) {
-    return pathname.slice(0, projectsIndex).replace(/\/+$/, "");
-  }
-  if (pathname.endsWith("/")) {
-    return pathname.replace(/\/+$/, "");
-  }
-  const lastSlash = pathname.lastIndexOf("/");
-  return lastSlash > 0 ? pathname.slice(0, lastSlash) : "";
-}
-function projectPath(project) {
-  return `${deploymentPrefix()}/projects/${project}/`;
-}
-function projectUrl(project, search = "") {
-  return `${projectPath(project)}${search}`;
-}
-
 // projects/playerFin/createVillageChapter.ts
-var VILLAGE_ASSETS = `${projectPath("village")}assets`.replace(/\/+$/, "");
+var VILLAGE_ASSETS2 = `${projectPath("village")}assets`.replace(/\/+$/, "");
 function material2(scene, name, color) {
   const result = new StandardMaterial(name, scene);
   result.diffuseColor = color;
@@ -316788,7 +316996,7 @@ function createSnowyTree(scene, x, z, scale) {
 }
 function createShowcaseHouse(scene, index, x, z, style) {
   const width = style === 1 ? 4 : 5;
-  const texture = new Texture(`${VILLAGE_ASSETS}/textures/${style === 1 ? "cubehouse.png" : "semihouse.png"}`, scene);
+  const texture = new Texture(`${VILLAGE_ASSETS2}/textures/${style === 1 ? "cubehouse.png" : "semihouse.png"}`, scene);
   const facade = new StandardMaterial(`showcase cottage facade ${index}`, scene);
   facade.diffuseTexture = texture;
   facade.specularColor = new Color3(0.06, 0.06, 0.06);
@@ -316802,7 +317010,7 @@ function createShowcaseHouse(scene, index, x, z, style) {
   house.material = facade;
   house.isPickable = false;
   const roofMaterial = new StandardMaterial(`showcase cottage roof ${index}`, scene);
-  roofMaterial.diffuseTexture = new Texture(`${VILLAGE_ASSETS}/textures/roof.jpg`, scene);
+  roofMaterial.diffuseTexture = new Texture(`${VILLAGE_ASSETS2}/textures/roof.jpg`, scene);
   for (const side of [-1, 1]) {
     const roof = MeshBuilder.CreateBox(`showcase cottage roof panel ${index}-${side}`, { width: width * 0.62, height: 0.18, depth: 4.2 }, scene);
     roof.position.set(x + side * width * 0.22, 3, z);
@@ -316812,7 +317020,7 @@ function createShowcaseHouse(scene, index, x, z, style) {
   }
 }
 function createShowcaseVillageFirs(scene) {
-  const trees = new SpriteManager("showcase snow covered firs", `${VILLAGE_ASSETS}/sprites/snowytree.png`, 120, { width: 512, height: 1024 }, scene);
+  const trees = new SpriteManager("showcase snow covered firs", `${VILLAGE_ASSETS2}/sprites/snowytree.png`, 120, { width: 512, height: 1024 }, scene);
   const placements = [
     [-39, -33],
     [-31, -34],
@@ -316875,36 +317083,6 @@ function createVillageStreetlights(scene) {
     head.isPickable = false;
   });
 }
-function createVillageSnowfall(scene, extent) {
-  const texture = new DynamicTexture("village snow particle texture", { width: 32, height: 32 }, scene, false);
-  const context = texture.getContext();
-  const gradient = context.createRadialGradient(16, 16, 1, 16, 16, 15);
-  gradient.addColorStop(0, "rgba(255,255,255,1)");
-  gradient.addColorStop(0.45, "rgba(240,248,255,0.9)");
-  gradient.addColorStop(1, "rgba(220,235,255,0)");
-  context.fillStyle = gradient;
-  context.fillRect(0, 0, 32, 32);
-  texture.update();
-  const snowfall = new ParticleSystem("village snowfall", 1600, scene);
-  snowfall.particleTexture = texture;
-  snowfall.emitter = new Vector3(0, 22, 0);
-  snowfall.minEmitBox = new Vector3(-extent, 0, -extent);
-  snowfall.maxEmitBox = new Vector3(extent, 0, extent);
-  snowfall.color1 = new Color4(0.9, 0.96, 1, 0.75);
-  snowfall.color2 = new Color4(1, 1, 1, 0.9);
-  snowfall.colorDead = new Color4(0.85, 0.92, 1, 0);
-  snowfall.minSize = 0.08;
-  snowfall.maxSize = 0.18;
-  snowfall.minLifeTime = 6;
-  snowfall.maxLifeTime = 12;
-  snowfall.emitRate = 180;
-  snowfall.gravity = new Vector3(0, -1.6, 0);
-  snowfall.direction1 = new Vector3(-0.2, -1, -0.15);
-  snowfall.direction2 = new Vector3(0.2, -1, 0.15);
-  snowfall.minEmitPower = 0.2;
-  snowfall.maxEmitPower = 0.55;
-  snowfall.start();
-}
 function createHouseExterior(scene, index, x, z) {
   const frontWall = MeshBuilder.CreateBox(`village house ${index} front left`, { width: 2.7, height: 3.2, depth: 0.25 }, scene);
   frontWall.position.set(x - 2.15, 1.6, z + 2.75);
@@ -316948,7 +317126,7 @@ function createHouseExterior(scene, index, x, z) {
   backWall.material = sideMaterial;
   new PhysicsAggregate(backWall, PhysicsShapeType.BOX, { mass: 0 }, scene);
   const roofMaterial = new StandardMaterial(`village house ${index} roof material`, scene);
-  roofMaterial.diffuseTexture = new Texture(`${VILLAGE_ASSETS}/textures/roof.jpg`, scene);
+  roofMaterial.diffuseTexture = new Texture(`${VILLAGE_ASSETS2}/textures/roof.jpg`, scene);
   for (const side of [-1, 1]) {
     const roof = MeshBuilder.CreateBox(`village house ${index} roof ${side}`, { width: 4.25, height: 0.22, depth: 6.1 }, scene);
     roof.position.set(x + side * 1.65, 3.68, z);
@@ -317064,26 +317242,29 @@ function createHouseInterior(engine, hk, index, title, dialogueText, clueTitle, 
     exitPosition: new Vector3(0, 0.9, 1.6)
   };
 }
-function loadFarmer2(sceneData) {
+function loadDetective2(sceneData) {
   const assetsManager = new AssetsManager(sceneData.scene);
-  const task = assetsManager.addMeshTask("village player character", "", "./assets/men/", "Farmer.gltf");
+  const task = assetsManager.addMeshTask("village detective", "", projectPath("low_poly_detective"), "scene.gltf");
   return new Promise((resolve, reject) => {
     task.onSuccess = (loaded) => {
       const root = loaded.loadedMeshes[0];
       if (!root) {
-        reject(new Error("Farmer asset loaded without a root mesh in the village scene."));
+        reject(new Error("Detective asset loaded without a root mesh in the village scene."));
         return;
       }
-      const farmer = new TransformNode("village farmer", sceneData.scene);
-      root.parent = farmer;
-      sceneData.farmer = farmer;
-      sceneData.farmerIdleAnimation = loaded.loadedAnimationGroups.find((group) => group.name === "Idle");
-      sceneData.farmerWalkAnimation = loaded.loadedAnimationGroups.find((group) => group.name === "Walk");
+      const detective = new TransformNode("village detective", sceneData.scene);
+      detective.scaling.setAll(DETECTIVE_MODEL_SCALE);
+      root.parent = detective;
+      sceneData.farmer = detective;
+      const animations = createDetectiveAnimations(sceneData.scene);
+      sceneData.farmerIdleAnimation = animations?.idle;
+      sceneData.farmerWalkAnimation = animations?.walk;
+      sceneData.farmerJumpAnimation = animations?.jump;
       sceneData.farmerIdleAnimation?.start(true);
       resolve();
     };
     assetsManager.onTaskErrorObservable.add((failedTask) => {
-      reject(new Error(`Failed to load village farmer: ${failedTask.errorObject.message}`));
+      reject(new Error(`Failed to load village detective: ${failedTask.errorObject.message}`));
     });
     assetsManager.load();
   });
@@ -317099,7 +317280,7 @@ async function createVillageChapter(engine) {
   const skybox = MeshBuilder.CreateBox("village skybox", { size: 150 }, scene);
   const skyMaterial = new StandardMaterial("village skybox material", scene);
   skyMaterial.backFaceCulling = false;
-  skyMaterial.reflectionTexture = new CubeTexture(`${VILLAGE_ASSETS}/textures/skybox/skybox`, scene);
+  skyMaterial.reflectionTexture = new CubeTexture(`${VILLAGE_ASSETS2}/textures/skybox/skybox`, scene);
   skyMaterial.reflectionTexture.coordinatesMode = Texture.SKYBOX_MODE;
   skyMaterial.diffuseColor = Color3.Black();
   skyMaterial.specularColor = Color3.Black();
@@ -317148,7 +317329,7 @@ async function createVillageChapter(engine) {
   }
   createShowcaseVillageFirs(scene);
   createVillageStreetlights(scene);
-  createVillageSnowfall(scene, 42);
+  createSnowfallEffect(scene, 42);
   const showcaseCottages = [
     [-14, -16, 1],
     [-7, -16, 2],
@@ -317248,7 +317429,7 @@ async function createVillageChapter(engine) {
       });
     });
   }
-  await Promise.all(scenes.map(loadFarmer2));
+  await Promise.all(scenes.map(loadDetective2));
   const snow = material2(scene, "village snow roofs", new Color3(0.82, 0.88, 0.93));
   for (let index = 0;index < 3; index++) {
     const house = housePlaces[index];
@@ -317299,7 +317480,7 @@ async function createSawmillChapter(engine, hasVillageEvidence = () => true) {
     boundary.isPickable = false;
     new PhysicsAggregate(boundary, PhysicsShapeType.BOX, { mass: 0 }, yardScene);
   });
-  createVillageSnowfall(yardScene, 25);
+  createSnowfallEffect(yardScene, 25);
   const yardPath = MeshBuilder.CreateGround("sawmill yard track", { width: 8, height: 34 }, yardScene);
   yardPath.position.set(0, 0.02, 5);
   yardPath.material = material2(yardScene, "sawmill yard track material", new Color3(0.29, 0.31, 0.31));
@@ -317508,6 +317689,7 @@ async function createSawmillChapter(engine, hasVillageEvidence = () => true) {
       }
       if (pistol && !pistol.fire())
         return;
+      playGunshot();
       ammo--;
       const camera = millData.camera;
       if (!(camera instanceof ArcRotateCamera)) {
@@ -317535,14 +317717,15 @@ async function createSawmillChapter(engine, hasVillageEvidence = () => true) {
       }
     };
     const reload = () => {
-      if (paused || ammo === 7 || reserve === 0 || pistol?.isReloading())
+      if (paused || !pistol || ammo === 7 || reserve === 0 || pistol.isReloading())
         return;
+      playReloadSound();
       const loaded = Math.min(7 - ammo, reserve);
       const empty = ammo === 0;
       window.dispatchEvent(new CustomEvent("playerfin:toast", {
         detail: { message: empty ? "Reloading empty cylinder..." : "Topping off the cylinder..." }
       }));
-      pistol?.reload(empty, () => {
+      pistol.reload(empty, () => {
         ammo += loaded;
         reserve -= loaded;
         window.dispatchEvent(new CustomEvent("playerfin:toast", {
@@ -317568,6 +317751,7 @@ async function createSawmillChapter(engine, hasVillageEvidence = () => true) {
         const distance = direction.length();
         if (distance < 1)
           continue;
+        playGunshot();
         direction.normalize();
         const bullet = MeshBuilder.CreateSphere("sawmill incoming bullet", { diameter: 0.12, segments: 6 }, millScene);
         bullet.position.copyFrom(origin);
@@ -317714,7 +317898,7 @@ async function createSawmillChapter(engine, hasVillageEvidence = () => true) {
   officeRearWall.position.set(0, 1.85, -5.95);
   officeRearWall.material = millWallMaterial;
   new PhysicsAggregate(officeRearWall, PhysicsShapeType.BOX, { mass: 0 }, officeScene);
-  await Promise.all([yardData, millData, officeData].map(loadFarmer2));
+  await Promise.all([yardData, millData, officeData].map(loadDetective2));
   return {
     scenes: [yardData, millData, officeData],
     yard: yardData,
@@ -317843,14 +318027,16 @@ function createCharacterController(sceneData, initialPosition = new Vector3(0, 0
     farmer.position.set(position.x, position.y - h / 2, position.z);
     const velocity = characterController.getVelocity();
     const isMoving = velocity.x * velocity.x + velocity.z * velocity.z > 0.01;
-    const animation = isMoving ? sceneData.farmerWalkAnimation : sceneData.farmerIdleAnimation;
+    const airborne = characterState === "START_JUMP" || characterState === "IN_AIR";
+    const animation = airborne ? sceneData.farmerJumpAnimation : isMoving ? sceneData.farmerWalkAnimation : sceneData.farmerIdleAnimation;
     if (animation && !animation.isPlaying) {
       sceneData.farmerIdleAnimation?.stop();
       sceneData.farmerWalkAnimation?.stop();
+      sceneData.farmerJumpAnimation?.stop();
       animation.start(true);
     }
     if (isMoving) {
-      farmer.rotationQuaternion = Quaternion.RotationYawPitchRoll(Math.atan2(velocity.x, velocity.z), 0, 0);
+      farmer.rotationQuaternion = Quaternion.RotationYawPitchRoll(Math.atan2(velocity.x, velocity.z) + DETECTIVE_WALK_FACING_OFFSET, 0, 0);
     }
   });
   scene.onAfterPhysicsObservable?.add(() => {
@@ -317970,6 +318156,11 @@ var inventoryButton = document.createElement("button");
 inventoryButton.className = "game-button";
 inventoryButton.type = "button";
 inventoryButton.textContent = "Clues (Esc)";
+var backgroundAudioButton = document.createElement("button");
+backgroundAudioButton.className = "game-button";
+backgroundAudioButton.type = "button";
+backgroundAudioButton.textContent = "Background audio: On";
+backgroundAudioButton.setAttribute("aria-pressed", "true");
 var help = document.createElement("span");
 help.className = "game-help";
 help.textContent = "WASD move · drag to look · click prompts to interact";
@@ -317981,7 +318172,7 @@ combatReadout.className = "game-help combat-readout";
 combatReadout.hidden = true;
 var hud = document.createElement("div");
 hud.className = "game-hud";
-hud.append(firstPersonButton, inventoryButton, help, evidenceProgress, combatReadout);
+hud.append(firstPersonButton, inventoryButton, backgroundAudioButton, help, evidenceProgress, combatReadout);
 game.appendChild(hud);
 var aimReticle = document.createElement("div");
 aimReticle.className = "aim-reticle";
@@ -318079,6 +318270,44 @@ function showToast(message) {
     toast.hidden = true;
   }, 3000);
 }
+var backgroundAudio = new Audio;
+backgroundAudio.loop = true;
+backgroundAudio.volume = 0.35;
+var backgroundAudioMuted = false;
+var backgroundAudioNeedsGesture = false;
+var currentBackgroundTrack;
+function updateBackgroundAudioButton() {
+  backgroundAudioButton.textContent = backgroundAudioNeedsGesture ? "Enable background audio" : `Background audio: ${backgroundAudioMuted ? "Off" : "On"}`;
+  backgroundAudioButton.setAttribute("aria-pressed", String(!backgroundAudioMuted && !backgroundAudioNeedsGesture));
+}
+async function playBackgroundAudio() {
+  try {
+    await backgroundAudio.play();
+    backgroundAudioNeedsGesture = false;
+    updateBackgroundAudioButton();
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "NotAllowedError") {
+      backgroundAudioNeedsGesture = true;
+      updateBackgroundAudioButton();
+      return;
+    }
+    console.error("Failed to play PlayerFin background audio", error);
+    backgroundAudioNeedsGesture = true;
+    updateBackgroundAudioButton();
+    showToast("Background audio could not be loaded. Try enabling it again.");
+  }
+}
+backgroundAudioButton.addEventListener("click", () => {
+  if (!backgroundAudioMuted && !backgroundAudioNeedsGesture && !backgroundAudio.paused) {
+    backgroundAudioMuted = true;
+    backgroundAudio.pause();
+    updateBackgroundAudioButton();
+    return;
+  }
+  backgroundAudioMuted = false;
+  backgroundAudioNeedsGesture = false;
+  playBackgroundAudio();
+});
 inventoryButton.addEventListener("click", toggleInventory);
 restartButton.addEventListener("click", () => {
   window.location.href = projectUrl("player04");
@@ -318217,6 +318446,22 @@ async function main() {
     villageAmbush.sceneData,
     sawmillAmbush.sceneData
   ];
+  const noirScenes = new Set([
+    village.start.scene,
+    ...village.scenes.map(({ scene }) => scene),
+    ...sawmill.scenes.map(({ scene }) => scene)
+  ]);
+  const setBackgroundTrack = (scene) => {
+    const track = noirScenes.has(scene) ? "noir" : "wind";
+    if (track === currentBackgroundTrack)
+      return;
+    const shouldResume = !backgroundAudioMuted && !backgroundAudioNeedsGesture && !backgroundAudio.paused;
+    currentBackgroundTrack = track;
+    backgroundAudio.src = track === "noir" ? projectUrl("playerFin", "assets/audio/Noir.wav") : projectUrl("village", "assets/audio/ColdWind.wav");
+    backgroundAudio.load();
+    if (shouldResume)
+      playBackgroundAudio();
+  };
   const sceneDataByScene = new Map(sceneDataList.map((sceneData) => [sceneData.scene, sceneData]));
   const controllers = new Map;
   for (const sceneData of sceneDataList) {
@@ -318246,6 +318491,7 @@ async function main() {
     activeScene.activeCamera?.detachControl();
     activeScene = nextScene;
     activeSceneData = nextSceneData;
+    setBackgroundTrack(nextScene);
     activeScene.activeCamera?.attachControl(canvas, true);
     hoveredInteractable = undefined;
     prompt.hidden = true;
@@ -318269,6 +318515,8 @@ async function main() {
   for (const sceneData of sceneDataList) {
     sceneData.switchScene = switchScene;
   }
+  setBackgroundTrack(activeScene);
+  playBackgroundAudio();
   villageAmbush.setOnClear(() => {
     villageAmbush.sceneData.switchScene?.(village.start.scene, village.start.playerStartPosition ?? new Vector3(0, 0.9, 27));
   });

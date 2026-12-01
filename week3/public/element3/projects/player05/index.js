@@ -118482,6 +118482,13 @@ init_observable();
 init_observable();
 var Instances = [];
 var OnAudioEngineV2CreatedObservable = new Observable;
+function LastCreatedAudioEngine() {
+  if (Instances.length === 0) {
+    return null;
+  }
+  return Instances[Instances.length - 1];
+}
+
 class AudioEngineV2 {
   static get Instances() {
     return Instances;
@@ -118589,6 +118596,19 @@ class AudioEngineV2 {
       this._soundsArray = null;
     }
   }
+}
+function _GetAudioEngine(engine) {
+  if (!engine) {
+    engine = LastCreatedAudioEngine();
+  }
+  if (engine) {
+    return engine;
+  }
+  throw new Error("No audio engine.");
+}
+function CreateStreamingSoundAsync(name, source, options = {}, engine = null) {
+  engine = _GetAudioEngine(engine);
+  return engine.createStreamingSoundAsync(name, source, options);
 }
 
 // node_modules/@babylonjs/core/AudioV2/abstractAudio/subProperties/abstractSpatialAudioListener.js
@@ -118895,6 +118915,12 @@ class _WebAudioUnmuteUI {
 }
 
 // node_modules/@babylonjs/core/AudioV2/webAudio/webAudioEngine.js
+async function CreateAudioEngineAsync(options = {}) {
+  const engine = new _WebAudioEngine(options);
+  await engine._initAsync(options);
+  OnAudioEngineV2CreatedObservable.notifyObservers(engine);
+  return engine;
+}
 var FormatMimeTypes = {
   aac: "audio/aac",
   ac3: "audio/ac3",
@@ -292907,6 +292933,7 @@ function createCharacterController(office) {
     <header class="office-header">
       <div class="office-brand"><span class="office-brand__mark">N</span><div><strong>NORTH DISTRICT</strong><small>DETECTIVE'S OFFICE</small></div></div>
       <div class="office-case-status"><span class="status-dot"></span><span>CASE 27 — THE SAWMILL GANG</span></div>
+      <button class="office-button office-button--quiet music-button" type="button" aria-label="Turn background music on" aria-pressed="false" title="Turn background music on">\uD83D\uDD07</button>
       <button class="office-button office-button--quiet inventory-button" type="button" aria-label="Open evidence inventory">EVIDENCE <span class="evidence-count">0/4</span><kbd>ESC</kbd></button>
     </header>
     <div class="office-title"><span class="eyebrow">MUIRWOOD · 11:42 PM</span><h1>Build the case.</h1><p>Search your office for the leads that connect the gang to the village.</p></div>
@@ -292943,6 +292970,16 @@ function createCharacterController(office) {
   const panelActions = root.querySelector(".office-panel__actions");
   const countLabel = root.querySelector(".evidence-count");
   const collected = new Map;
+  const musicButton = root.querySelector(".music-button");
+  const backgroundMusic = new Audio("../../../element1/assets/audio/Noir.wav");
+  backgroundMusic.loop = true;
+  backgroundMusic.volume = 0.35;
+  backgroundMusic.preload = "auto";
+  let backgroundMusicPlaying = false;
+  backgroundMusic.addEventListener("error", () => {
+    console.error("Failed to load Player05 background music", backgroundMusic.currentSrc, backgroundMusic.error);
+    showToast("Background music could not be loaded. Check that Noir.wav is available.");
+  });
   let caseFileCollected = false;
   let toastTimer = 0;
   let currentSection = "desk";
@@ -293065,6 +293102,33 @@ function createCharacterController(office) {
         showOptionalAction(action);
       }
     });
+  });
+  musicButton.addEventListener("click", async () => {
+    musicButton.disabled = true;
+    try {
+      if (backgroundMusicPlaying) {
+        backgroundMusic.pause();
+        backgroundMusicPlaying = false;
+      } else {
+        await backgroundMusic.play();
+        backgroundMusicPlaying = true;
+      }
+      musicButton.textContent = backgroundMusicPlaying ? "\uD83D\uDD0A" : "\uD83D\uDD07";
+      const label = `Turn background music ${backgroundMusicPlaying ? "off" : "on"}`;
+      musicButton.setAttribute("aria-label", label);
+      musicButton.title = label;
+      musicButton.setAttribute("aria-pressed", String(backgroundMusicPlaying));
+    } catch (error) {
+      console.error("Failed to play Player05 background music", backgroundMusic.currentSrc, error);
+      showToast("Background music could not be played. Check that Noir.wav is available.");
+      backgroundMusicPlaying = false;
+      musicButton.textContent = "\uD83D\uDD07";
+      musicButton.setAttribute("aria-label", "Turn background music on");
+      musicButton.title = "Turn background music on";
+      musicButton.setAttribute("aria-pressed", "false");
+    } finally {
+      musicButton.disabled = false;
+    }
   });
   root.querySelector(".inventory-button")?.addEventListener("click", showInventory);
   root.querySelector(".office-panel__close")?.addEventListener("click", closePanel);

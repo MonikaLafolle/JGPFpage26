@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#171918">
+  <meta name="description" content="Read or download the Miurwood Noir game design document for the UWS 2025–26 project.">
+  <title>Miurwood Noir | Game Design Document</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <style>
+    :root { --ink:#171918; --ink-soft:#202321; --paper:#eeeadf; --paper-muted:#c9c4b8; --line:rgba(238,234,223,.18); --accent:#bd7958; --accent-light:#d7a17e; --muted:#a7aaa2; --serif:Georgia,"Times New Roman",serif; --mono:"Courier New",Courier,monospace; }
+    html { scroll-behavior:smooth; scroll-padding-top:5rem; }
+    body { margin:0; min-width:320px; color:var(--paper); background:radial-gradient(ellipse at 85% 5%,rgba(189,121,88,.09),transparent 30rem),var(--ink); font-family:Arial,sans-serif; line-height:1.75; }
+    a { color:var(--accent-light); } a:hover { color:var(--paper); }
+    .agency-bar { border-bottom:1px solid var(--line); background:rgba(15,17,16,.92); }
+    .agency-name { color:var(--paper); font-family:var(--serif); text-decoration:none; }
+    .agency-mark { width:2.45rem; height:2.45rem; border-radius:50%; }
+    .navbar-nav .nav-link { color:var(--paper-muted); } .navbar-nav .nav-link:hover { color:var(--paper); }
+    .navbar-toggler { border-color:var(--line); }
+    .document-hero { padding:clamp(4rem,8vw,7rem) 0 3rem; border-bottom:1px solid var(--line); }
+    .eyebrow,.meta-label { color:var(--accent-light); font-family:var(--mono); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; }
+    h1 { max-width:50rem; margin:.8rem 0 1.2rem; font-family:var(--serif); font-size:clamp(3.2rem,8vw,6.5rem); font-weight:400; letter-spacing:-.05em; line-height:.95; }
+    h1 span { color:var(--accent-light); font-style:italic; }
+    .hero-copy { max-width:44rem; color:var(--paper-muted); font-size:clamp(1rem,1.6vw,1.18rem); }
+    .button-accent { --bs-btn-color:var(--ink); --bs-btn-bg:var(--accent-light); --bs-btn-border-color:var(--accent-light); --bs-btn-hover-color:var(--ink); --bs-btn-hover-bg:#e4b493; --bs-btn-hover-border-color:#e4b493; border-radius:0; font-weight:700; }
+    .button-outline { --bs-btn-color:var(--paper); --bs-btn-border-color:var(--line); --bs-btn-hover-color:var(--paper); --bs-btn-hover-bg:var(--ink-soft); --bs-btn-hover-border-color:var(--accent); border-radius:0; }
+    .document-section { padding:clamp(3rem,6vw,5rem) 0; }
+    .document-heading { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:1rem; margin-bottom:1.5rem; padding-bottom:1rem; border-bottom:1px solid var(--line); }
+    .document-heading h2 { margin:.4rem 0 0; font-family:var(--serif); font-size:clamp(1.8rem,4vw,2.8rem); font-weight:400; }
+    .document-heading p { max-width:40rem; margin:.5rem 0 0; color:var(--paper-muted); }
+    .document-viewer { overflow-x:auto; border:1px solid var(--line); background:#343633; }
+    #document-viewer { min-height:20rem; }
+    #document-viewer .docx-wrapper { display:flex; width:max-content; min-width:100%; flex-direction:column; align-items:center; gap:1.5rem; padding:clamp(.75rem,3vw,2rem); background:#343633; }
+    #document-viewer .docx { flex:0 0 auto; box-shadow:0 .5rem 1.5rem rgba(0,0,0,.35); }
+    .viewer-status { margin:1rem 0 0; color:var(--muted); font-size:.9rem; }
+    footer { padding:1.5rem 0; border-top:1px solid var(--line); color:var(--muted); font-size:.8rem; }
+  </style>
+</head>
+<body>
+  <header class="agency-bar">
+    <nav class="navbar navbar-expand-lg navbar-dark" aria-label="Document navigation">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-3" href="index.html">
+          <img class="agency-mark" src="assets/miurwood-detective-agency.svg" alt="">
+          <span class="agency-name">Miurwood Detective Agency</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#documentNav" aria-controls="documentNav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="documentNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item"><a class="nav-link" href="index.html#design-document">Project document</a></li>
+            <li class="nav-item"><a class="nav-link" href="index.html#case-files">Case files</a></li>
+            <li class="nav-item"><a class="nav-link" href="index.html">Main page</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+  <main>
+    <section class="document-hero">
+      <div class="container">
+        <span class="eyebrow">Project document // UWS 25–26</span>
+        <h1>Miurwood Noir<br><span>game design document.</span></h1>
+        <p class="hero-copy">The GDD outlines the final scene of Miurwood Noir: a snowbound Highland investigation that brings together the story, exploration, evidence gathering and gang encounters built across the project.</p>
+        <div class="d-flex flex-wrap gap-3 mt-4">
+          <a class="btn button-accent px-4 py-2" href="#document">Read the GDD</a>
+          <a class="btn button-outline px-4 py-2" href="Miurwood%20Noir%20-%20UWS%2025-26%20-%20EG.docx" download="Miurwood Noir - UWS 25-26 - EG.docx">Download the GDD</a>
+        </div>
+      </div>
+    </section>
+    <section class="document-section" id="document" aria-labelledby="document-title">
+      <div class="container">
+        <div class="document-heading">
+          <div>
+            <span class="meta-label">Original Word document // Online reader</span>
+            <h2 id="document-title">Game design document</h2>
+            <p>Read the complete document below, including its embedded images and code examples. You can also download the original Word file.</p>
+          </div>
+          <a class="btn button-outline px-4 py-2" href="Miurwood%20Noir%20-%20UWS%2025-26%20-%20EG.docx" download="Miurwood Noir - UWS 25-26 - EG.docx">Download .docx</a>
+        </div>
+        <div class="document-viewer" aria-label="Rendered game design document">
+          <div id="document-viewer" aria-busy="true"></div>
+          <div id="document-styles"></div>
+        </div>
+        <p class="viewer-status" id="viewer-status" role="status" aria-live="polite">Loading the game design document…</p>
+      </div>
+    </section>
+  </main>
+  <footer><div class="container d-flex flex-wrap justify-content-between gap-2"><span>MDA // Miurwood project records</span><span>UWS 25–26 · Student project</span></div></footer>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.6/dist/docx-preview.min.js"></script>
+  <script>
+    const viewer = document.getElementById("document-viewer");
+    const status = document.getElementById("viewer-status");
+
+    async function renderDocument() {
+      try {
+        const response = await fetch("Miurwood%20Noir%20-%20UWS%2025-26%20-%20EG.docx");
+        if (!response.ok) {
+          throw new Error(`The document request returned HTTP ${response.status}.`);
+        }
+        if (!window.docx || typeof window.docx.renderAsync !== "function") {
+          throw new Error("The document viewer library could not be loaded.");
+        }
+
+        await window.docx.renderAsync(
+          await response.blob(),
+          viewer,
+          document.getElementById("document-styles"),
+          { breakPages: true }
+        );
+        status.textContent = "The game design document is ready to read.";
+        viewer.setAttribute("aria-busy", "false");
+      } catch (error) {
+        status.setAttribute("role", "alert");
+        status.textContent = `The document could not be displayed in the page. ${error instanceof Error ? error.message : String(error)} Use the download button above to open the original file.`;
+        viewer.setAttribute("aria-busy", "false");
+      }
+    }
+
+    renderDocument();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+</body>
+</html>
